@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import { lenses } from '../data/catalog'
+import { EyeTint } from './EyeTint'
 import { LensGraphic } from './LensGraphic'
 
 export function TryOn() {
   const [currentId, setCurrentId] = useState(lenses[0].id)
-  const [tick, setTick] = useState(0)
   const current = lenses.find((lens) => lens.id === currentId) ?? lenses[0]
   const lines = [...new Set(lenses.map((lens) => lens.line))]
 
   function applyLens(lens) {
     setCurrentId(lens.id)
-    setTick((value) => value + 1)
   }
 
   return (
@@ -22,13 +21,7 @@ export function TryOn() {
           {current.kind === 'none' ? 'Olhos originais do avatar' : `${current.name} · ${current.line}`}
         </p>
         <div className="stage">
-          <img src="/juna.png" alt="Avatar da JUNA, pronto para provar as lentes" />
-          <div className={`eye-slot left${current.kind !== 'none' ? ' pop' : ''}`}>
-            <LensGraphic key={`left-${tick}`} lens={current} tryOn />
-          </div>
-          <div className={`eye-slot right${current.kind !== 'none' ? ' pop' : ''}`}>
-            <LensGraphic key={`right-${tick}`} lens={current} tryOn />
-          </div>
+          <EyeTint tint={current.tint} pupil={current.pupil} />
         </div>
       </div>
       <div className="game-picker" aria-label="Lentes para provar">

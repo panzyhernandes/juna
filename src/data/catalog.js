@@ -1,17 +1,17 @@
 export const lenses = [
   { id: 'natural', name: 'Sem lente', line: 'Original', kind: 'none' },
-  { id: 'uzumaki', name: 'Uzumaki', line: 'Naruto', kind: 'anime', tone: 'tone-naruto', pupil: 'round' },
-  { id: 'kurama', name: 'Kurama', line: 'Naruto', kind: 'anime', tone: 'tone-kurama', pupil: 'slit' },
-  { id: 'sabio', name: 'Sábio', line: 'Naruto', kind: 'anime', tone: 'tone-sabio', pupil: 'bar' },
-  { id: 'circuit', name: 'Circuit', line: 'Cyberpunk', kind: 'cyber', tone: 'cyan' },
-  { id: 'glitch', name: 'Glitch', line: 'Cyberpunk', kind: 'cyber', tone: 'magenta' },
-  { id: 'volt', name: 'Volt', line: 'Cyberpunk', kind: 'cyber', tone: 'volt' },
-  { id: 'geass', name: 'Geass', line: 'Code Geass', kind: 'geass', tone: 'lelouch' },
-  { id: 'cc', name: 'C.C.', line: 'Code Geass', kind: 'geass', tone: 'cc' },
-  { id: 'zero', name: 'Zero', line: 'Code Geass', kind: 'geass', tone: 'zero' },
-  { id: 'anya', name: 'Anya', line: 'Spy x Family', kind: 'spy', tone: 'anya' },
-  { id: 'yor', name: 'Yor', line: 'Spy x Family', kind: 'spy', tone: 'yor' },
-  { id: 'loid', name: 'Loid', line: 'Spy x Family', kind: 'spy', tone: 'loid' }
+  { id: 'uzumaki', name: 'Uzumaki', line: 'Naruto', kind: 'anime', tone: 'tone-naruto', pupil: 'round', tint: '#1d74e0' },
+  { id: 'kurama', name: 'Kurama', line: 'Naruto', kind: 'anime', tone: 'tone-kurama', pupil: 'slit', tint: '#e02323' },
+  { id: 'sabio', name: 'Sábio', line: 'Naruto', kind: 'anime', tone: 'tone-sabio', pupil: 'bar', tint: '#f0a318' },
+  { id: 'circuit', name: 'Circuit', line: 'Cyberpunk', kind: 'cyber', tone: 'cyan', pupil: 'round', tint: '#00e6d0' },
+  { id: 'glitch', name: 'Glitch', line: 'Cyberpunk', kind: 'cyber', tone: 'magenta', pupil: 'slit', tint: '#ff2bd6' },
+  { id: 'volt', name: 'Volt', line: 'Cyberpunk', kind: 'cyber', tone: 'volt', pupil: 'round', tint: '#c6f000' },
+  { id: 'geass', name: 'Geass', line: 'Code Geass', kind: 'geass', tone: 'lelouch', pupil: 'round', tint: '#e10600' },
+  { id: 'cc', name: 'C.C.', line: 'Code Geass', kind: 'geass', tone: 'cc', pupil: 'round', tint: '#e2a31a' },
+  { id: 'zero', name: 'Zero', line: 'Code Geass', kind: 'geass', tone: 'zero', pupil: 'visor', tint: '#241810' },
+  { id: 'anya', name: 'Anya', line: 'Spy x Family', kind: 'spy', tone: 'anya', pupil: 'round', tint: '#3c9a48' },
+  { id: 'yor', name: 'Yor', line: 'Spy x Family', kind: 'spy', tone: 'yor', pupil: 'round', tint: '#c4303a' },
+  { id: 'loid', name: 'Loid', line: 'Spy x Family', kind: 'spy', tone: 'loid', pupil: 'round', tint: '#2f74c8' }
 ]
 
 export const collections = [
