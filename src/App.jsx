@@ -1,0 +1,51 @@
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Header } from './components/Header'
+import { Footer } from './components/Footer'
+import { CartDrawer } from './components/CartDrawer'
+import { Toast } from './components/Toast'
+import { Home } from './pages/Home'
+import { Colaboradoras } from './pages/Colaboradoras'
+
+function ScrollToHash() {
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0)
+      return
+    }
+    const target = document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+  }, [pathname, hash])
+
+  return null
+}
+
+export function App() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    document.title = pathname === '/colaboradoras'
+      ? 'JUNA | Colaboradoras'
+      : 'JUNA | Lentes de anime'
+  }, [pathname])
+
+  return (
+    <>
+      <ScrollToHash />
+      <Header />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/colaboradoras" element={<Colaboradoras />} />
+        <Route path="/pages/perfil/colaboradoras" element={<Navigate to="/colaboradoras" replace />} />
+        <Route path="/pages/perfil/colaboradoras.html" element={<Navigate to="/colaboradoras" replace />} />
+        <Route path="/game.html" element={<Navigate to={{ pathname: '/', hash: '#game' }} replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Footer />
+      <CartDrawer />
+      <Toast />
+    </>
+  )
+}

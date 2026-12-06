@@ -1,0 +1,40 @@
+import { lensById, formatPrice } from '../data/catalog'
+import { useCart } from '../cart/CartContext'
+import { LensGraphic } from './LensGraphic'
+
+export function Collection({ collection }) {
+  const { add } = useCart()
+
+  return (
+    <section className={`collection${collection.theme ? ` ${collection.theme}` : ''}`} id={collection.id}>
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">{collection.eyebrow}</p>
+          <h2>{collection.title}</h2>
+        </div>
+        <span className="muted">{collection.count}</span>
+      </div>
+      <div className="products">
+        {collection.products.map((product) => (
+          <article className={`product-card${collection.theme ? ` ${collection.theme}-card` : ''}`} key={product.id}>
+            <div className={`product-visual ${product.visual}`}>
+              {product.tag ? <span className="product-tag">{product.tag}</span> : null}
+              <LensGraphic lens={lensById(product.id)} />
+            </div>
+            <div className="product-info">
+              <div>
+                <h3>{product.name}</h3>
+                <p>{product.detail}</p>
+              </div>
+              <strong>{formatPrice(product.price)}</strong>
+            </div>
+            <button className="add-button" type="button" onClick={() => add(product.id)}>
+              Adicionar à sacola <span>＋</span>
+            </button>
+          </article>
+        ))}
+      </div>
+      <p className="disclaimer">{collection.disclaimer}</p>
+    </section>
+  )
+}
