@@ -13,7 +13,7 @@ export function Home() {
         <section className="intro" id="sobre">
           <p className="eyebrow">O ESTÚDIO JUNA</p>
           <h2>Uma loja.<br /><em>Quatro mundos.</em></h2>
-          <p>Naruto, néon, Code Geass e Spy x Family. Cada linha guarda a íris de um anime. A linha de cabelo pinta a mesma história na mecha.</p>
+          <p>Naruto, néon, Code Geass e Spy x Family. Cada linha guarda a íris de um anime. A tinta muda a cor da mecha, e o corte troca o desenho: franja, curto, liso ou cacheado.</p>
         </section>
         {collections.map((collection) => (
           <Collection key={collection.id} collection={collection} />

@@ -8,6 +8,7 @@ const links = [
   { hash: 'geass', label: 'Geass' },
   { hash: 'spy', label: 'Spy Family' },
   { hash: 'cabelo', label: 'Cabelos' },
+  { hash: 'cortes', label: 'Cortes' },
   { hash: 'game', label: 'Provador' },
   { hash: 'sobre', label: 'O estúdio' },
   { hash: 'cuidados', label: 'Cuidados' }

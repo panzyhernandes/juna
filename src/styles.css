@@ -1102,6 +1102,54 @@ footer small {
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7);
 }
 
+.hair-swatch.is-franja {
+  box-shadow:
+    inset 0 34px 0 rgba(42, 22, 14, .35),
+    inset 0 0 0 3px rgba(255, 255, 255, .4),
+    0 16px 20px rgba(40, 24, 12, .16);
+}
+
+.hair-swatch.is-curto {
+  height: 108px;
+  border-radius: 58px;
+}
+
+.hair-swatch.is-liso {
+  width: 78px;
+  border-radius: 36px 36px 10px 10px;
+}
+
+.hair-swatch.is-cacheado {
+  border-radius: 46% 54% 48% 52%;
+  background:
+    radial-gradient(circle at 22% 18%, var(--shine) 0 9px, transparent 10px),
+    radial-gradient(circle at 70% 16%, var(--shine) 0 8px, transparent 9px),
+    radial-gradient(circle at 18% 48%, var(--dye) 0 14px, transparent 15px),
+    radial-gradient(circle at 78% 52%, var(--dye) 0 14px, transparent 15px),
+    radial-gradient(circle at 30% 78%, var(--dye) 0 12px, transparent 13px),
+    radial-gradient(circle at 68% 80%, var(--dye) 0 12px, transparent 13px),
+    linear-gradient(180deg, var(--shine) 0%, var(--dye) 46%, #2a160e 100%);
+}
+
+.hair-swatch.is-mini.is-franja {
+  box-shadow: inset 0 10px 0 rgba(42, 22, 14, .4), inset 0 0 0 2px rgba(255, 255, 255, .7);
+}
+
+.hair-swatch.is-mini.is-curto {
+  height: 28px;
+  border-radius: 50%;
+}
+
+.hair-swatch.is-mini.is-liso {
+  width: 22px;
+  height: 36px;
+  border-radius: 11px 11px 4px 4px;
+}
+
+.hair-swatch.is-mini.is-cacheado {
+  border-radius: 46% 54% 48% 52%;
+}
+
 .product-visual.anya { background: radial-gradient(circle at 50% 42%, #fff4f7, #f3d5e4 70%); }
 .product-visual.yor { background: radial-gradient(circle at 50% 42%, #fff1f1, #f0c9c9 70%); }
 .product-visual.loid { background: radial-gradient(circle at 50% 42%, #f4f8fc, #d5e2f2 70%); }

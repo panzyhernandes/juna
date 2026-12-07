@@ -1,3 +1,61 @@
+export const cuts = [
+  {
+    id: 'ondulado',
+    name: 'Ondulado',
+    line: 'Corte',
+    kind: 'none',
+    src: '/juna.png',
+    eyes: [
+      { cx: 440, cy: 296, rx: 34, ry: 32 },
+      { cx: 564, cy: 272, rx: 40, ry: 34 }
+    ]
+  },
+  {
+    id: 'franja',
+    name: 'Franja',
+    line: 'Corte',
+    kind: 'franja',
+    src: '/hair/franja.png',
+    eyes: [
+      { cx: 397, cy: 233, rx: 36, ry: 34 },
+      { cx: 487, cy: 219, rx: 36, ry: 34 }
+    ]
+  },
+  {
+    id: 'curto',
+    name: 'Curto',
+    line: 'Corte',
+    kind: 'curto',
+    src: '/hair/curto.png',
+    eyes: [
+      { cx: 388, cy: 224, rx: 36, ry: 34 },
+      { cx: 478, cy: 228, rx: 36, ry: 34 }
+    ]
+  },
+  {
+    id: 'liso',
+    name: 'Liso',
+    line: 'Corte',
+    kind: 'liso',
+    src: '/hair/liso.png',
+    eyes: [
+      { cx: 408, cy: 232, rx: 36, ry: 34 },
+      { cx: 494, cy: 218, rx: 36, ry: 34 }
+    ]
+  },
+  {
+    id: 'cacheado',
+    name: 'Cacheado',
+    line: 'Corte',
+    kind: 'cacheado',
+    src: '/hair/cacheado.png',
+    eyes: [
+      { cx: 408, cy: 240, rx: 36, ry: 34 },
+      { cx: 498, cy: 226, rx: 36, ry: 34 }
+    ]
+  }
+]
+
 export const hairs = [
   { id: 'natural-hair', name: 'Sem tinta', line: 'Original', kind: 'none', tint: '#6b3a28', shine: '#c4896a' },
   { id: 'raposa', name: 'Raposa', line: 'Cabelo', tint: '#e2b15a', shine: '#fff1c2' },
@@ -86,6 +144,20 @@ export const collections = [
       { id: 'neon', name: 'JUNA Néon', detail: 'Rosa • Mecha de néon', price: 99.9, visual: 'lock' },
       { id: 'bruxa', name: 'JUNA Bruxa', detail: 'Verde • O verde da bruxa', price: 94.9, visual: 'lock' }
     ]
+  },
+  {
+    id: 'cortes',
+    theme: 'cut',
+    eyebrow: 'LINHA CORTE',
+    title: 'O desenho',
+    count: '04 cortes de anime',
+    disclaimer: 'Inspiração no anime, sem vínculo oficial. Produtos e preços são fictícios.',
+    products: [
+      { id: 'franja', name: 'JUNA Franja', detail: 'Reta • A franja na testa', price: 79.9, tag: 'NOVO CORTE', visual: 'lock' },
+      { id: 'curto', name: 'JUNA Curto', detail: 'Chanel • Na altura do queixo', price: 84.9, visual: 'lock' },
+      { id: 'liso', name: 'JUNA Liso', detail: 'Liso • A mecha reta', price: 89.9, visual: 'lock' },
+      { id: 'cacheado', name: 'JUNA Cacheado', detail: 'Cachos • O cabelo todo enrolado', price: 99.9, visual: 'lock' }
+    ]
   }
 ]
 
@@ -113,6 +185,10 @@ export function lensById(id) {
 
 export function hairById(id) {
   return hairs.find((hair) => hair.id === id)
+}
+
+export function cutById(id) {
+  return cuts.find((cut) => cut.id === id)
 }
 
 export function productById(id) {

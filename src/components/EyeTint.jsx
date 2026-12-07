@@ -253,11 +253,11 @@ function isSkin(r, g, b) {
   return r > 185 && g > 120 && b > 90
 }
 
-function paintLens(data, width, height, source, lens) {
+function paintLens(data, width, height, source, lens, eyes) {
   const sprite = lensSprite(lens)
   const spriteData = sprite.data
 
-  EYES.forEach((eye) => {
+  eyes.forEach((eye) => {
     const y0 = Math.max(0, Math.floor(eye.cy - eye.ry))
     const y1 = Math.min(height - 1, Math.ceil(eye.cy + eye.ry))
     const x0 = Math.max(0, Math.floor(eye.cx - eye.rx))
@@ -297,10 +297,14 @@ function paintLens(data, width, height, source, lens) {
   })
 }
 
-const HAIR_EYES = [
-  { cx: 440, cy: 296, rx: 48, ry: 42 },
-  { cx: 564, cy: 272, rx: 52, ry: 44 }
-]
+function hairBlocks(eyes) {
+  return eyes.map((eye) => ({
+    cx: eye.cx,
+    cy: eye.cy,
+    rx: eye.rx + 14,
+    ry: eye.ry + 12
+  }))
+}
 
 function isHairPixel(r, g, b, a) {
   if (a < 180) return false
@@ -310,13 +314,16 @@ function isHairPixel(r, g, b, a) {
   return true
 }
 
-function buildHairMask(source, width, height) {
+function buildHairMask(source, width, height, eyes) {
+  const blocks = hairBlocks(eyes)
+  const seam = Math.round(height * 0.56)
+  const shoes = Math.round(height * 0.83)
   const rough = new Uint8Array(width * height)
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      if (y > 860 && x > 400 && x < 650) continue
-      if (y > 1280) continue
-      const covered = HAIR_EYES.some((eye) => {
+      if (y > seam && x > width * 0.39 && x < width * 0.64) continue
+      if (y > shoes) continue
+      const covered = blocks.some((eye) => {
         const nx = (x - eye.cx) / eye.rx
         const ny = (y - eye.cy) / eye.ry
         return nx * nx + ny * ny <= 1
@@ -366,13 +373,15 @@ function paintHair(data, source, mask, hair) {
   })
 }
 
-export function EyeTint({ lens, hair }) {
+export function EyeTint({ lens, hair, portrait }) {
   const imageRef = useRef(null)
   const canvasRef = useRef(null)
   const sourceRef = useRef(null)
   const [pop, setPop] = useState(false)
   const lensId = lens?.id ?? ''
   const hairId = hair?.id ?? ''
+  const src = portrait?.src ?? '/juna.png'
+  const eyes = portrait?.eyes ?? EYES
 
   useEffect(() => {
     const image = imageRef.current
@@ -385,7 +394,7 @@ export function EyeTint({ lens, hair }) {
       if (cancelled || !image.naturalWidth) return
       const width = image.naturalWidth
       const height = image.naturalHeight
-      if (!sourceRef.current || sourceRef.current.width !== width) {
+      if (!sourceRef.current || sourceRef.current.src !== src || sourceRef.current.width !== width) {
         const scratch = document.createElement('canvas')
         scratch.width = width
         scratch.height = height
@@ -393,9 +402,10 @@ export function EyeTint({ lens, hair }) {
         scratchContext.drawImage(image, 0, 0)
         const imageData = scratchContext.getImageData(0, 0, width, height)
         sourceRef.current = {
+          src,
           width,
           data: imageData.data,
-          mask: buildHairMask(imageData.data, width, height)
+          mask: buildHairMask(imageData.data, width, height, eyes)
         }
       }
 
@@ -407,7 +417,7 @@ export function EyeTint({ lens, hair }) {
 
       const frame = context.createImageData(width, height)
       if (hair) paintHair(frame.data, sourceRef.current.data, sourceRef.current.mask, hair)
-      if (lens) paintLens(frame.data, width, height, sourceRef.current.data, lens)
+      if (lens) paintLens(frame.data, width, height, sourceRef.current.data, lens, eyes)
       context.putImageData(frame, 0, 0)
     }
 
@@ -422,11 +432,11 @@ export function EyeTint({ lens, hair }) {
       window.cancelAnimationFrame(frame)
       image.removeEventListener('load', render)
     }
-  }, [lens, lensId, hair, hairId])
+  }, [lens, lensId, hair, hairId, src, eyes])
 
   return (
     <>
-      <img ref={imageRef} src="/juna.png" alt="Avatar da JUNA, pronto para provar as lentes" />
+      <img ref={imageRef} src={src} alt="Avatar da JUNA, pronto para provar as lentes e os cortes" />
       <canvas ref={canvasRef} className={pop ? 'eye-canvas is-on' : 'eye-canvas'} aria-hidden="true" />
     </>
   )
