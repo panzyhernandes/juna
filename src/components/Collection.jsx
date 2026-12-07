@@ -1,5 +1,6 @@
-import { lensById, formatPrice } from '../data/catalog'
+import { hairById, lensById, formatPrice } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
+import { HairSwatch } from './HairSwatch'
 import { LensGraphic } from './LensGraphic'
 
 export function Collection({ collection }) {
@@ -19,7 +20,9 @@ export function Collection({ collection }) {
           <article className={`product-card${collection.theme ? ` ${collection.theme}-card` : ''}`} key={product.id}>
             <div className={`product-visual ${product.visual}`}>
               {product.tag ? <span className="product-tag">{product.tag}</span> : null}
-              <LensGraphic lens={lensById(product.id)} />
+              {collection.theme === 'hair'
+                ? <HairSwatch hair={hairById(product.id)} />
+                : <LensGraphic lens={lensById(product.id)} />}
             </div>
             <div className="product-info">
               <div>

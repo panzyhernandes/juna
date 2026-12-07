@@ -297,12 +297,82 @@ function paintLens(data, width, height, source, lens) {
   })
 }
 
-export function EyeTint({ lens }) {
+const HAIR_EYES = [
+  { cx: 440, cy: 296, rx: 48, ry: 42 },
+  { cx: 564, cy: 272, rx: 52, ry: 44 }
+]
+
+function isHairPixel(r, g, b, a) {
+  if (a < 180) return false
+  const level = luma(r, g, b)
+  if (!(level > 18 && level < 125 && r > g + 8 && r > b + 18 && g > b && r < 175)) return false
+  if (b > 80 && level > 90) return false
+  return true
+}
+
+function buildHairMask(source, width, height) {
+  const rough = new Uint8Array(width * height)
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (y > 860 && x > 400 && x < 650) continue
+      if (y > 1280) continue
+      const covered = HAIR_EYES.some((eye) => {
+        const nx = (x - eye.cx) / eye.rx
+        const ny = (y - eye.cy) / eye.ry
+        return nx * nx + ny * ny <= 1
+      })
+      if (covered) continue
+      const index = (y * width + x) * 4
+      if (isHairPixel(source[index], source[index + 1], source[index + 2], source[index + 3])) {
+        rough[y * width + x] = 1
+      }
+    }
+  }
+
+  const mask = []
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const cell = y * width + x
+      if (!rough[cell]) continue
+      let near = 0
+      for (let dy = -3; dy <= 3; dy += 3) {
+        const yy = y + dy
+        if (yy < 0 || yy >= height) continue
+        for (let dx = -3; dx <= 3; dx += 3) {
+          const xx = x + dx
+          if (xx < 0 || xx >= width) continue
+          if (rough[yy * width + xx]) near += 1
+        }
+      }
+      if (near >= 5) mask.push(cell)
+    }
+  }
+  return mask
+}
+
+function paintHair(data, source, mask, hair) {
+  const dye = hexToRgb(hair.tint)
+  const shine = hexToRgb(hair.shine)
+  mask.forEach((cell) => {
+    const index = cell * 4
+    const level = luma(source[index], source[index + 1], source[index + 2])
+    const lift = level / 255
+    const gloss = Math.min(1, Math.max(0, (level - 35) / 80))
+    const gain = 0.5 + lift * 1.2
+    data[index] = clamp((dye[0] + (shine[0] - dye[0]) * gloss) * gain)
+    data[index + 1] = clamp((dye[1] + (shine[1] - dye[1]) * gloss) * gain)
+    data[index + 2] = clamp((dye[2] + (shine[2] - dye[2]) * gloss) * gain)
+    data[index + 3] = source[index + 3]
+  })
+}
+
+export function EyeTint({ lens, hair }) {
   const imageRef = useRef(null)
   const canvasRef = useRef(null)
   const sourceRef = useRef(null)
   const [pop, setPop] = useState(false)
   const lensId = lens?.id ?? ''
+  const hairId = hair?.id ?? ''
 
   useEffect(() => {
     const image = imageRef.current
@@ -321,17 +391,23 @@ export function EyeTint({ lens }) {
         scratch.height = height
         const scratchContext = scratch.getContext('2d', { willReadFrequently: true })
         scratchContext.drawImage(image, 0, 0)
-        sourceRef.current = scratchContext.getImageData(0, 0, width, height)
+        const imageData = scratchContext.getImageData(0, 0, width, height)
+        sourceRef.current = {
+          width,
+          data: imageData.data,
+          mask: buildHairMask(imageData.data, width, height)
+        }
       }
 
       canvas.width = width
       canvas.height = height
       const context = canvas.getContext('2d')
       context.clearRect(0, 0, width, height)
-      if (!lens) return
+      if (!lens && !hair) return
 
       const frame = context.createImageData(width, height)
-      paintLens(frame.data, width, height, sourceRef.current.data, lens)
+      if (hair) paintHair(frame.data, sourceRef.current.data, sourceRef.current.mask, hair)
+      if (lens) paintLens(frame.data, width, height, sourceRef.current.data, lens)
       context.putImageData(frame, 0, 0)
     }
 
@@ -339,14 +415,14 @@ export function EyeTint({ lens }) {
     image.addEventListener('load', render)
     setPop(false)
     const frame = window.requestAnimationFrame(() => {
-      if (lens) setPop(true)
+      if (lens || hair) setPop(true)
     })
     return () => {
       cancelled = true
       window.cancelAnimationFrame(frame)
       image.removeEventListener('load', render)
     }
-  }, [lens, lensId])
+  }, [lens, lensId, hair, hairId])
 
   return (
     <>

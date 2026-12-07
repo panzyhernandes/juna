@@ -1069,6 +1069,39 @@ footer small {
 
 .spy .add-button:hover { background: #c45c74; }
 
+.hair {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(226, 177, 90, .38), transparent 28%),
+    #fbf6ee;
+}
+
+.hair .eyebrow { color: #c47a2a; }
+.hair .add-button:hover { background: #c47a2a; }
+
+.product-visual.lock {
+  background: radial-gradient(circle at 50% 42%, #fff8ee, #f0d7b0 72%);
+}
+
+.hair-swatch {
+  width: 118px;
+  height: 168px;
+  border-radius: 70px 70px 40px 40px;
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 42%, transparent 52%),
+    radial-gradient(circle at 32% 16%, var(--shine), transparent 26%),
+    linear-gradient(180deg, var(--shine) 0%, var(--dye) 46%, #2a160e 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, .4),
+    0 16px 20px rgba(40, 24, 12, .16);
+}
+
+.hair-swatch.is-mini {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7);
+}
+
 .product-visual.anya { background: radial-gradient(circle at 50% 42%, #fff4f7, #f3d5e4 70%); }
 .product-visual.yor { background: radial-gradient(circle at 50% 42%, #fff1f1, #f0c9c9 70%); }
 .product-visual.loid { background: radial-gradient(circle at 50% 42%, #f4f8fc, #d5e2f2 70%); }

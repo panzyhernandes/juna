@@ -10,7 +10,7 @@ export function Hero() {
           <a className="ghost-button" href="#game">Provar no avatar</a>
         </div>
         <div className="hero-note">
-          <span className="dot" /> <a href="#colecao">Naruto</a> · <a href="#cyber">Cyberpunk</a> · <a href="#geass">Code Geass</a> · <a href="#spy">Spy x Family</a>
+          <span className="dot" /> <a href="#colecao">Naruto</a> · <a href="#cyber">Cyberpunk</a> · <a href="#geass">Code Geass</a> · <a href="#spy">Spy x Family</a> · <a href="#cabelo">Cabelos</a>
         </div>
       </div>
       <div className="hero-art" aria-label="Vitrine da loja JUNA. Atrás do balcão estão Seo-yoon e Mili, as admins de brincadeira.">

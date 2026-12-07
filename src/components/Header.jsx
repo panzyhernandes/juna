@@ -7,6 +7,7 @@ const links = [
   { hash: 'cyber', label: 'Cyberpunk' },
   { hash: 'geass', label: 'Geass' },
   { hash: 'spy', label: 'Spy Family' },
+  { hash: 'cabelo', label: 'Cabelos' },
   { hash: 'game', label: 'Provador' },
   { hash: 'sobre', label: 'O estúdio' },
   { hash: 'cuidados', label: 'Cuidados' }

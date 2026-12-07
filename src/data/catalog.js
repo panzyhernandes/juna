@@ -1,3 +1,10 @@
+export const hairs = [
+  { id: 'natural-hair', name: 'Sem tinta', line: 'Original', kind: 'none', tint: '#6b3a28', shine: '#c4896a' },
+  { id: 'raposa', name: 'Raposa', line: 'Cabelo', tint: '#e2b15a', shine: '#fff1c2' },
+  { id: 'neon', name: 'Néon', line: 'Cabelo', tint: '#ff4f9a', shine: '#ffd6ea' },
+  { id: 'bruxa', name: 'Bruxa', line: 'Cabelo', tint: '#3f9a55', shine: '#d9ffc8' }
+]
+
 export const lenses = [
   { id: 'natural', name: 'Sem lente', line: 'Original', kind: 'none' },
   { id: 'uzumaki', name: 'Uzumaki', line: 'Naruto', kind: 'anime', tone: 'tone-naruto', pupil: 'round', tint: '#1d74e0' },
@@ -66,6 +73,19 @@ export const collections = [
       { id: 'yor', name: 'JUNA Yor', detail: 'Vermelho • Os olhos da Yor', price: 99.9, visual: 'yor' },
       { id: 'loid', name: 'JUNA Loid', detail: 'Azul • Os olhos do Loid', price: 94.9, visual: 'loid' }
     ]
+  },
+  {
+    id: 'cabelo',
+    theme: 'hair',
+    eyebrow: 'LINHA CABELO',
+    title: 'A mecha',
+    count: '03 tintas de anime',
+    disclaimer: 'Inspiração no anime, sem vínculo oficial. Produtos e preços são fictícios.',
+    products: [
+      { id: 'raposa', name: 'JUNA Raposa', detail: 'Loiro • O loiro da raposa', price: 89.9, tag: 'NOVA LINHA', visual: 'lock' },
+      { id: 'neon', name: 'JUNA Néon', detail: 'Rosa • Mecha de néon', price: 99.9, visual: 'lock' },
+      { id: 'bruxa', name: 'JUNA Bruxa', detail: 'Verde • O verde da bruxa', price: 94.9, visual: 'lock' }
+    ]
   }
 ]
 
@@ -89,6 +109,10 @@ const products = collections.flatMap((collection) => collection.products)
 
 export function lensById(id) {
   return lenses.find((lens) => lens.id === id)
+}
+
+export function hairById(id) {
+  return hairs.find((hair) => hair.id === id)
 }
 
 export function productById(id) {
