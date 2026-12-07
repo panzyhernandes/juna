@@ -21,7 +21,7 @@ export function TryOn() {
           {current.kind === 'none' ? 'Olhos originais do avatar' : `${current.name} · ${current.line}`}
         </p>
         <div className="stage">
-          <EyeTint tint={current.tint} pupil={current.pupil} />
+          <EyeTint lens={current.kind === 'none' ? null : current} />
         </div>
       </div>
       <div className="game-picker" aria-label="Lentes para provar">
