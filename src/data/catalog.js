@@ -17,8 +17,8 @@ export const cuts = [
     kind: 'franja',
     src: '/hair/franja.png',
     eyes: [
-      { cx: 397, cy: 233, rx: 36, ry: 34 },
-      { cx: 487, cy: 219, rx: 36, ry: 34 }
+      { cx: 384, cy: 230, rx: 36, ry: 34 },
+      { cx: 474, cy: 215, rx: 36, ry: 34 }
     ]
   },
   {
@@ -28,8 +28,8 @@ export const cuts = [
     kind: 'curto',
     src: '/hair/curto.png',
     eyes: [
-      { cx: 388, cy: 224, rx: 36, ry: 34 },
-      { cx: 478, cy: 228, rx: 36, ry: 34 }
+      { cx: 387, cy: 226, rx: 36, ry: 34 },
+      { cx: 477, cy: 213, rx: 36, ry: 34 }
     ]
   },
   {
@@ -39,8 +39,8 @@ export const cuts = [
     kind: 'liso',
     src: '/hair/liso.png',
     eyes: [
-      { cx: 408, cy: 232, rx: 36, ry: 34 },
-      { cx: 494, cy: 218, rx: 36, ry: 34 }
+      { cx: 398, cy: 228, rx: 36, ry: 34 },
+      { cx: 500, cy: 224, rx: 36, ry: 34 }
     ]
   },
   {
@@ -50,8 +50,8 @@ export const cuts = [
     kind: 'cacheado',
     src: '/hair/cacheado.png',
     eyes: [
-      { cx: 408, cy: 240, rx: 36, ry: 34 },
-      { cx: 498, cy: 226, rx: 36, ry: 34 }
+      { cx: 388, cy: 240, rx: 36, ry: 34 },
+      { cx: 487, cy: 226, rx: 36, ry: 34 }
     ]
   }
 ]

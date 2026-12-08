@@ -301,8 +301,8 @@ function hairBlocks(eyes) {
   return eyes.map((eye) => ({
     cx: eye.cx,
     cy: eye.cy,
-    rx: eye.rx + 14,
-    ry: eye.ry + 12
+    rx: eye.rx + 18,
+    ry: eye.ry + 16
   }))
 }
 
