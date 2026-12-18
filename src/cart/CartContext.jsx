@@ -49,6 +49,9 @@ export function CartProvider({ children }) {
         if (!active) return
         setUser(me)
         setSaldo(me.coins)
+        return api('/purchases').then((rows) => {
+          if (active) setPurchases(rows)
+        })
       })
       .catch(() => {
         if (!active) return
@@ -134,6 +137,8 @@ export function CartProvider({ children }) {
       setSaldo(data.user.coins)
       setPurchases(null)
       setToast(`Oi, ${data.user.name}.`)
+      const rows = await api('/purchases')
+      setPurchases(rows)
     },
     async loginWithGoogle(credential) {
       const data = await api('/auth/google', { method: 'POST', body: { credential }, token: '' })
@@ -142,6 +147,10 @@ export function CartProvider({ children }) {
       setSaldo(data.user.coins)
       setPurchases(data.created ? [] : null)
       setToast(data.created ? `Conta criada. Oi, ${data.user.name}.` : `Oi, ${data.user.name}.`)
+      if (!data.created) {
+        const rows = await api('/purchases')
+        setPurchases(rows)
+      }
     },
     logout() {
       setToken('')
@@ -184,10 +193,10 @@ export function CartProvider({ children }) {
         })
         setSaldo(data.coins)
         setItems([])
-        setPurchases((current) => [data, ...current])
+        setPurchases((current) => [data, ...(current || [])])
         setSummary(false)
         setOpen(false)
-        setToast(`Pago com ${data.total_coins} moedas.`)
+        setToast('A compra entrou na sua coleção.')
       } catch (error) {
         setToast(error.message)
       }

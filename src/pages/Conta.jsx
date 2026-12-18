@@ -1,7 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
-import { formatCoins } from '../data/catalog'
+import { cutById, formatCoins, hairById, lensById } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
+import { HairSwatch } from '../components/HairSwatch'
+import { LensGraphic } from '../components/LensGraphic'
+
+function ownedItems(purchases) {
+  const seen = new Set()
+  const items = []
+  ;(purchases || []).forEach((purchase) => {
+    purchase.items.forEach((item) => {
+      if (seen.has(item.product_id)) return
+      seen.add(item.product_id)
+      items.push(item)
+    })
+  })
+  return items
+}
 
 export function Conta() {
   const { user, saldo, purchases, login, loginWithGoogle, register, logout, loadPurchases } = useCart()
@@ -167,6 +182,28 @@ export function Conta() {
         <p className="conta-lead">{user.email}</p>
         <p className="conta-saldo">Saldo <strong>{formatCoins(saldo)}</strong></p>
         <button className="ghost-button" type="button" onClick={logout}>Sair</button>
+        <h2>Minha coleção</h2>
+        {purchases === null ? (
+          <p className="conta-lead">Carregando a coleção.</p>
+        ) : ownedItems(purchases).length === 0 ? (
+          <p className="conta-lead">Nenhuma lente ainda. As compras da sacola entram aqui.</p>
+        ) : (
+          <div className="owned">
+            {ownedItems(purchases).map((item) => {
+              const lens = lensById(item.product_id)
+              const hair = hairById(item.product_id)
+              const cut = cutById(item.product_id)
+              return (
+                <article key={item.product_id}>
+                  <div className="owned-visual">
+                    {lens ? <LensGraphic lens={lens} /> : <HairSwatch hair={hair} cut={cut} />}
+                  </div>
+                  <strong>{item.name}</strong>
+                </article>
+              )
+            })}
+          </div>
+        )}
         <h2>Compras</h2>
         {purchases === null ? (
           <p className="conta-lead">Carregando as compras.</p>

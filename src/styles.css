@@ -1876,6 +1876,28 @@ body.cart-open { overflow: hidden; }
   cursor: pointer;
 }
 
+.owned {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.owned article {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.owned-visual {
+  min-height: 88px;
+  display: grid;
+  place-items: center;
+}
+
 .purchase {
   margin-top: 12px;
   padding: 14px;
