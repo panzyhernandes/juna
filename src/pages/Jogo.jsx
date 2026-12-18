@@ -8,6 +8,7 @@ const SCALE = 0.4
 
 const RUN = [0, 1, 2, 3].map((col) => ({ col, row: 0, anchor: 316 }))
 const SLIDE = [0, 1, 2, 3].map((col) => ({ col, row: 2, anchor: 234 }))
+const FLY = [0, 1, 2, 3].map((col) => ({ col, row: 2, anchor: 600 }))
 const CROUCH = { col: 0, row: 1, anchor: 322 }
 const JUMP = { col: 1, row: 1, anchor: 318 }
 const AIR = { col: 2, row: 1, anchor: 248 }
@@ -23,6 +24,14 @@ function ground(x, w) {
 
 function step(x, y, w = 160) {
   return { x, y, w, h: 22, oneWay: true }
+}
+
+function flightCoins(count, start, gap, base, amp, freq) {
+  return Array.from({ length: count }, (_, index) => {
+    const x = start + index * gap
+    const y = base + Math.round(Math.sin(index * freq) * amp)
+    return [x, y]
+  })
 }
 
 const LEVELS = [
@@ -165,6 +174,69 @@ const LEVELS = [
     ],
     flagX: 6400,
     end: 6860
+  },
+  {
+    name: 'O céu',
+    fly: true,
+    blurb: 'Fase 4. Toque para bater a asa. A JUNA avança sozinha.',
+    speed: 2.8,
+    gravity: 0.34,
+    flap: -6.6,
+    sky: ['#9fd4ff', '#ffe7f6'],
+    hill: '#f3b3d8',
+    cloud: 'rgba(255, 255, 255, .8)',
+    dirt: '#5b463c',
+    grass: '#7dba6a',
+    brick: '#ff4d8d',
+    brickTop: '#ffd0e2',
+    flag: '#ff4d8d',
+    platforms: [],
+    coins: flightCoins(26, 360, 230, 210, 90, 0.7),
+    flagX: 6400,
+    flagY: 180,
+    end: 6900
+  },
+  {
+    name: 'As nuvens',
+    fly: true,
+    blurb: 'Fase 5, a noite. Bata a asa no ritmo das moedas.',
+    speed: 3.3,
+    gravity: 0.4,
+    flap: -7,
+    sky: ['#071426', '#24143a'],
+    hill: '#12304a',
+    cloud: 'rgba(170, 230, 255, .4)',
+    dirt: '#101820',
+    grass: '#00c8b8',
+    brick: '#ff2bd6',
+    brickTop: '#ffd6f6',
+    flag: '#7af3ff',
+    platforms: [],
+    coins: flightCoins(24, 420, 250, 230, 130, 0.85),
+    flagX: 6500,
+    flagY: 150,
+    end: 7000
+  },
+  {
+    name: 'O vento',
+    fly: true,
+    blurb: 'Fase 6, o pôr do sol. Última voada, um pouco mais rápida.',
+    speed: 3.8,
+    gravity: 0.46,
+    flap: -7.4,
+    sky: ['#4a1d3a', '#ff9a6a'],
+    hill: '#8a3058',
+    cloud: 'rgba(255, 214, 160, .5)',
+    dirt: '#3a241c',
+    grass: '#e7b15a',
+    brick: '#ff4d8d',
+    brickTop: '#ffe14a',
+    flag: '#ffe14a',
+    platforms: [],
+    coins: flightCoins(28, 340, 210, 200, 150, 0.55),
+    flagX: 6300,
+    flagY: 200,
+    end: 6800
   }
 ]
 
@@ -245,16 +317,21 @@ export function Jogo() {
       })
     }
 
+    publish()
+
     function spawn() {
       player.x = 120
-      player.y = GROUND - player.h
+      player.y = level.fly ? 200 : GROUND - player.h
       player.vx = 0
       player.vy = 0
-      player.grounded = true
+      player.grounded = !level.fly
       player.coyote = 0
     }
 
     function body() {
+      if (level.fly) {
+        return { x: player.x - 46, y: player.y, w: 92, h: 36, feet: player.y + 28 }
+      }
       const down = keys.current.down && player.grounded
       const height = down ? 46 : 78
       const y = player.y + player.h - height
@@ -262,6 +339,7 @@ export function Jogo() {
     }
 
     function pose() {
+      if (level.fly) return FLY[Math.floor(player.slide / 7) % FLY.length]
       const down = keys.current.down && player.grounded
       const speed = Math.abs(player.vx)
       if (down && speed > 1.2) return SLIDE[Math.floor(player.slide / 8) % SLIDE.length]
@@ -295,6 +373,25 @@ export function Jogo() {
 
       const press = keys.current
       const before = body()
+      let box = before
+      if (level.fly) {
+        player.vx = level.speed
+        player.facing = 1
+        player.x += player.vx
+        if (press.jump && !press.jumpUsed) {
+          player.vy = level.flap
+          press.jumpUsed = true
+        }
+        if (!press.jump) press.jumpUsed = false
+        player.vy = Math.min(player.vy + level.gravity, 9)
+        player.y += player.vy
+        if (player.y < 16) {
+          player.y = 16
+          player.vy = 1.4
+        }
+        player.slide += player.vy < 0 ? 2 : 1
+        box = body()
+      } else {
       if (press.right) player.vx += 0.55
       if (press.left) player.vx -= 0.55
       const max = press.down && player.grounded ? 6.4 : 4.6
@@ -304,7 +401,8 @@ export function Jogo() {
       if (player.vx < -0.2) player.facing = -1
 
       player.x += player.vx
-      let box = body()
+      box = body()
+      }
       level.platforms.forEach((platform) => {
         if (platform.oneWay || !overlaps(box, platform)) return
         if (player.vx > 0) player.x = platform.x - box.w / 2
@@ -313,42 +411,44 @@ export function Jogo() {
         box = body()
       })
 
-      const jump = press.jump
-      if (jump && !press.jumpUsed && (player.grounded || player.coyote > 0)) {
-        player.vy = press.down ? -8.2 : -11.4
-        player.grounded = false
-        player.coyote = 0
-        press.jumpUsed = true
-      }
-      if (!jump) press.jumpUsed = false
-      if (!jump && player.vy < -4.2) player.vy = -4.2
-      const supported = level.platforms.some((platform) => {
-        const feet = body()
-        const across = feet.x < platform.x + platform.w - 4 && feet.x + feet.w > platform.x + 4
-        return across && feet.feet >= platform.y - 1 && feet.feet <= platform.y + 2
-      })
-      if (supported && player.vy >= 0 && !(press.jump && !press.jumpUsed)) {
-        player.grounded = true
-        player.vy = 0
-      } else {
-        player.vy = Math.min(player.vy + 0.48, 14)
-        player.y += player.vy
-        box = body()
-        player.grounded = false
-        level.platforms.forEach((platform) => {
-          if (!overlaps(box, platform)) return
-          const landing = player.vy >= 0 && before.feet <= platform.y + 8
-          if (landing) {
-            player.y += platform.y - box.feet
-            player.vy = 0
-            player.grounded = true
-            player.land = 8
-          } else if (!platform.oneWay && player.vy < 0 && before.y >= platform.y + platform.h - 4) {
-            player.y = platform.y + platform.h - (player.h - box.h)
-            player.vy = 0
-          }
-          box = body()
+      if (!press.jump) press.jumpUsed = false
+      if (!level.fly) {
+        const jump = press.jump
+        if (jump && !press.jumpUsed && (player.grounded || player.coyote > 0)) {
+          player.vy = press.down ? -8.2 : -11.4
+          player.grounded = false
+          player.coyote = 0
+          press.jumpUsed = true
+        }
+        if (!press.jump && player.vy < -4.2) player.vy = -4.2
+        const supported = level.platforms.some((platform) => {
+          const feet = body()
+          const across = feet.x < platform.x + platform.w - 4 && feet.x + feet.w > platform.x + 4
+          return across && feet.feet >= platform.y - 1 && feet.feet <= platform.y + 2
         })
+        if (supported && player.vy >= 0 && !(press.jump && !press.jumpUsed)) {
+          player.grounded = true
+          player.vy = 0
+        } else {
+          player.vy = Math.min(player.vy + 0.48, 14)
+          player.y += player.vy
+          box = body()
+          player.grounded = false
+          level.platforms.forEach((platform) => {
+            if (!overlaps(box, platform)) return
+            const landing = player.vy >= 0 && before.feet <= platform.y + 8
+            if (landing) {
+              player.y += platform.y - box.feet
+              player.vy = 0
+              player.grounded = true
+              player.land = 8
+            } else if (!platform.oneWay && player.vy < 0 && before.y >= platform.y + platform.h - 4) {
+              player.y = platform.y + platform.h - (player.h - box.h)
+              player.vy = 0
+            }
+            box = body()
+          })
+        }
       }
 
       if (player.grounded) player.coyote = 8
@@ -366,30 +466,27 @@ export function Jogo() {
         if (dx * dx + dy * dy < 32 * 32) fresh.push(coin)
       })
       let picked = 0
+      let saved = false
       if (fresh.length) {
-        if (earnRef.current(fresh.length)) {
-          fresh.forEach((coin) => { coin.got = true })
-          picked = fresh.length
-        } else if (status !== 'Entre para guardar as moedas.') {
-          status = 'Entre para guardar as moedas.'
-          publish()
-        }
+        fresh.forEach((coin) => { coin.got = true })
+        picked = fresh.length
+        saved = earnRef.current(fresh.length)
       }
 
-      if (player.y > VIEW_H + 80) {
+      if (player.y > VIEW_H + 80 || (level.fly && player.y > VIEW_H - 70)) {
         lives -= 1
         if (lives <= 0) {
           lives = 3
           status = 'As moedas ficam no saldo. A fase recomeça.'
         } else {
-          status = 'Caiu no vão.'
+          status = level.fly ? 'Saiu do céu.' : 'Caiu no vão.'
         }
         spawn()
         publish()
         return
       }
 
-      if (player.x > level.flagX && player.grounded) {
+      if (player.x > level.flagX && (player.grounded || level.fly)) {
         if (levelIndex < LEVELS.length - 1) {
           levelIndex += 1
           level = LEVELS[levelIndex]
@@ -399,7 +496,7 @@ export function Jogo() {
           spawn()
         } else {
           won = true
-          status = 'Três fases. A JUNA chegou.'
+          status = 'A JUNA chegou.'
         }
         publish()
         return
@@ -407,7 +504,8 @@ export function Jogo() {
 
       if (picked > 0) {
         const left = coins.some((coin) => !coin.got)
-        status = left ? 'Moeda no saldo.' : 'Todas as moedas. Agora a bandeira.'
+        if (saved) status = left ? 'Moeda no saldo.' : 'Todas as moedas. Agora a bandeira.'
+        else status = 'Entre para guardar as moedas.'
         publish()
       }
     }
@@ -448,8 +546,18 @@ export function Jogo() {
       context.fillStyle = level.hill
       for (let x = 0; x < level.end; x += 640) {
         context.beginPath()
-        context.ellipse(x - camera * 0.55 + 280, 450, 300, 150, 0, Math.PI, 0)
+        context.ellipse(x - camera * 0.55 + 280, level.fly ? 520 : 450, 300, 150, 0, Math.PI, 0)
         context.fill()
+      }
+
+      if (level.fly) {
+        context.fillStyle = level.cloud
+        for (let x = 120; x < level.end; x += 360) {
+          const band = (x / 360) % 4
+          context.beginPath()
+          context.ellipse(x - camera * 0.8, 70 + band * 95, 100, 24, 0, 0, Math.PI * 2)
+          context.fill()
+        }
       }
 
       level.platforms.forEach((platform) => {
@@ -473,13 +581,14 @@ export function Jogo() {
         context.fill()
       })
 
+      const poleTop = level.fly ? level.flagY : GROUND - 150
       context.fillStyle = '#17151f'
-      context.fillRect(level.flagX - camera, GROUND - 150, 8, 150)
+      context.fillRect(level.flagX - camera, poleTop, 8, level.fly ? 110 : 150)
       context.fillStyle = level.flag
       context.beginPath()
-      context.moveTo(level.flagX - camera + 8, GROUND - 146)
-      context.lineTo(level.flagX - camera + 58, GROUND - 124)
-      context.lineTo(level.flagX - camera + 8, GROUND - 102)
+      context.moveTo(level.flagX - camera + 8, poleTop + 4)
+      context.lineTo(level.flagX - camera + 58, poleTop + 26)
+      context.lineTo(level.flagX - camera + 8, poleTop + 48)
       context.fill()
 
       const current = pose()
@@ -508,7 +617,7 @@ export function Jogo() {
         context.fillStyle = '#fff'
         context.font = '700 42px Outfit, sans-serif'
         context.textAlign = 'center'
-        context.fillText(won ? 'Três fases!' : level.name, VIEW_W / 2, VIEW_H / 2)
+        context.fillText(won ? 'A JUNA chegou!' : level.name, VIEW_W / 2, VIEW_H / 2)
       }
     }
 
@@ -587,7 +696,7 @@ export function Jogo() {
     <main className="jogo">
       <p className="eyebrow">JOGO</p>
       <h1>JUNA Run</h1>
-      <p className="jogo-lead">Três fases. Cada moeda entra no saldo da sua conta e paga a loja.</p>
+      <p className="jogo-lead">Seis fases. Cada moeda entra no saldo. Nas três últimas, toque para bater a asa: a JUNA avança e cai se você parar.</p>
       <div className="jogo-hud">
         <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
         <span>Moedas {hud.coins}/{hud.total}</span>
@@ -596,14 +705,21 @@ export function Jogo() {
         <span>{hud.status}</span>
         <button type="button" onClick={() => { reset.current = true }}>De novo</button>
       </div>
-      <canvas ref={canvasRef} className="jogo-screen" aria-label="Fase da JUNA. Corre até a bandeira e junta as moedas." />
+      <canvas
+        ref={canvasRef}
+        className="jogo-screen"
+        aria-label="Fases da JUNA. No chão, corre até a bandeira. No céu, toque para bater a asa."
+        onPointerDown={() => hold('jump', true)}
+        onPointerUp={() => hold('jump', false)}
+        onPointerLeave={() => hold('jump', false)}
+      />
       <div className="jogo-pad">
         <button type="button" aria-label="Esquerda" onPointerDown={() => hold('left', true)} onPointerUp={() => hold('left', false)} onPointerLeave={() => hold('left', false)}>←</button>
         <button type="button" aria-label="Direita" onPointerDown={() => hold('right', true)} onPointerUp={() => hold('right', false)} onPointerLeave={() => hold('right', false)}>→</button>
-        <button type="button" aria-label="Rasteira" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
+        <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
         <button type="button" className="is-jump" aria-label="Pular" onPointerDown={() => hold('jump', true)} onPointerUp={() => hold('jump', false)} onPointerLeave={() => hold('jump', false)}>Pular</button>
       </div>
-      <p className="jogo-help">Setas ou WASD. Espaço pula. Para baixo, a JUNA rasteira.</p>
+      <p className="jogo-help">Setas ou WASD. No chão, espaço pula e para baixo a JUNA rasteira. No céu, toque, espaço ou para cima bate a asa.</p>
     </main>
   )
 }
