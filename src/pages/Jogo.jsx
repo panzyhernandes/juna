@@ -67,17 +67,20 @@ const LEVELS = [
       ground(6180, 900)
     ],
     coins: [
-      [220, 340], [290, 300], [360, 340],
+      [290, 300],
       [780, 280],
-      [1140, 270], [1360, 190],
-      [1760, 340], [1840, 290], [1920, 340],
-      [2420, 290], [2620, 210], [2820, 280],
-      [3180, 340], [3260, 290], [3340, 340],
+      [1140, 270],
+      [1840, 290],
+      [2420, 290],
+      [2820, 280],
+      [3260, 290],
       [3700, 270],
-      [4020, 270], [4220, 180], [4420, 260],
-      [4900, 340], [5000, 290], [5100, 340],
-      [5560, 300], [5780, 230], [6000, 160],
-      [6500, 340], [6600, 290], [6700, 340]
+      [4220, 180],
+      [5000, 290],
+      [5560, 300],
+      [6000, 160],
+      [6600, 290],
+      [6700, 340]
     ],
     flagX: 6880,
     end: 7280
@@ -115,16 +118,19 @@ const LEVELS = [
       ground(5680, 980)
     ],
     coins: [
-      [180, 340], [250, 290], [320, 340],
+      [250, 290],
       [620, 270],
-      [1140, 280], [1340, 200], [1540, 130], [1760, 200], [1960, 280],
-      [2300, 340], [2400, 290], [2500, 340],
+      [1340, 200],
+      [1760, 200],
+      [1960, 280],
+      [2400, 290],
       [2840, 270],
-      [3140, 270], [3340, 190], [3540, 270],
-      [3920, 340], [4020, 290], [4120, 340],
-      [4540, 270], [4860, 270],
-      [5120, 260], [5320, 180], [5520, 260],
-      [6000, 340], [6100, 290], [6200, 340],
+      [3340, 190],
+      [4020, 290],
+      [4540, 270],
+      [5120, 260],
+      [5520, 260],
+      [6100, 290],
       [6400, 300]
     ],
     flagX: 6460,
@@ -161,15 +167,18 @@ const LEVELS = [
       ground(5560, 1100)
     ],
     coins: [
-      [240, 340], [320, 290], [400, 340], [480, 290],
+      [320, 290],
       [1040, 280],
-      [1580, 280], [1780, 200], [1980, 120], [2180, 200], [2380, 280],
-      [2700, 340], [2800, 290],
+      [1580, 280],
+      [1980, 120],
+      [2380, 280],
+      [2800, 290],
       [3120, 270],
-      [3480, 240], [3740, 160], [4000, 240],
-      [4400, 340], [4500, 290], [4600, 340],
-      [4880, 290], [5120, 210], [5360, 130],
-      [5900, 340], [6020, 290], [6140, 340],
+      [3740, 160],
+      [4500, 290],
+      [5120, 210],
+      [5900, 340],
+      [6140, 340],
       [6400, 300]
     ],
     flagX: 6400,
@@ -191,7 +200,7 @@ const LEVELS = [
     brickTop: '#ffd0e2',
     flag: '#ff4d8d',
     platforms: [],
-    coins: flightCoins(26, 360, 230, 210, 90, 0.7),
+    coins: flightCoins(13, 400, 480, 210, 90, 0.7),
     flagX: 6400,
     flagY: 180,
     end: 6900
@@ -212,7 +221,7 @@ const LEVELS = [
     brickTop: '#ffd6f6',
     flag: '#7af3ff',
     platforms: [],
-    coins: flightCoins(24, 420, 250, 230, 130, 0.85),
+    coins: flightCoins(12, 480, 520, 230, 130, 0.85),
     flagX: 6500,
     flagY: 150,
     end: 7000
@@ -233,7 +242,7 @@ const LEVELS = [
     brickTop: '#ffe14a',
     flag: '#ffe14a',
     platforms: [],
-    coins: flightCoins(28, 340, 210, 200, 150, 0.55),
+    coins: flightCoins(14, 360, 440, 200, 150, 0.55),
     flagX: 6300,
     flagY: 200,
     end: 6800
@@ -258,10 +267,30 @@ function makeCoins(level) {
   return level.coins.map(([x, y]) => ({ x, y, got: false }))
 }
 
+let flyBodyTop = 0
+let flyBodyBottom = ROWS[3] - ROWS[2]
+const poseBounds = Array.from({ length: 3 }, (_, row) => (
+  Array.from({ length: 4 }, (_, col) => ({
+    left: 0,
+    right: COLS[col + 1] - COLS[col],
+    top: 0,
+    bottom: ROWS[row + 1] - ROWS[row]
+  }))
+))
+
+function flyHalfBelow(y) {
+  const frame = FLY[0]
+  const dy = y + 28 - frame.anchor * SCALE
+  const top = dy + flyBodyTop * SCALE
+  const height = (flyBodyBottom - flyBodyTop) * SCALE
+  return top + height - VIEW_H > height / 2
+}
+
 export function Jogo() {
   const canvasRef = useRef(null)
   const keys = useRef({})
   const reset = useRef(false)
+  const retry = useRef(false)
   const { saldo, earn } = useCart()
   const earnRef = useRef(earn)
   earnRef.current = earn
@@ -272,7 +301,8 @@ export function Jogo() {
     coins: 0,
     total: LEVELS[0].coins.length,
     lives: 3,
-    status: LEVELS[0].blurb
+    status: LEVELS[0].blurb,
+    waiting: false
   })
 
   useEffect(() => {
@@ -303,6 +333,7 @@ export function Jogo() {
     let won = false
     let status = level.blurb
     let banner = 70
+    let waiting = false
 
     function publish() {
       const coinsGot = coins.filter((coin) => coin.got).length
@@ -313,7 +344,8 @@ export function Jogo() {
         coins: coinsGot,
         total: coins.length,
         lives,
-        status
+        status,
+        waiting
       })
     }
 
@@ -338,6 +370,28 @@ export function Jogo() {
       return { x: player.x - player.w / 2, y, w: player.w, h: height, feet: y + height }
     }
 
+    function reachesCoin(coin, bob) {
+      const current = pose()
+      const rect = frameRect(current)
+      const bounds = poseBounds[current.row][current.col]
+      const dw = rect.sw * SCALE
+      const spriteLeft = player.x - dw / 2
+      const spriteTop = body().feet - current.anchor * SCALE
+      let left = spriteLeft + bounds.left * SCALE - 10
+      let right = spriteLeft + bounds.right * SCALE + 10
+      if (player.facing < 0) {
+        left = spriteLeft + (rect.sw - bounds.right) * SCALE - 10
+        right = spriteLeft + (rect.sw - bounds.left) * SCALE + 10
+      }
+      const top = spriteTop + bounds.top * SCALE - 10
+      const bottom = spriteTop + bounds.bottom * SCALE + 10
+      const nearestX = Math.max(left, Math.min(coin.x, right))
+      const nearestY = Math.max(top, Math.min(coin.y + bob, bottom))
+      const dx = coin.x - nearestX
+      const dy = coin.y + bob - nearestY
+      return dx * dx + dy * dy <= 14 * 14
+    }
+
     function pose() {
       if (level.fly) return FLY[Math.floor(player.slide / 7) % FLY.length]
       const down = keys.current.down && player.grounded
@@ -360,6 +414,17 @@ export function Jogo() {
         coins = makeCoins(level)
         status = level.blurb
         banner = 70
+        waiting = false
+        spawn()
+        publish()
+      }
+      if (waiting) {
+        if (!retry.current) return
+        retry.current = false
+        waiting = false
+        keys.current.jump = false
+        keys.current.jumpUsed = false
+        status = level.blurb
         spawn()
         publish()
       }
@@ -461,9 +526,7 @@ export function Jogo() {
       const fresh = []
       coins.forEach((coin) => {
         if (coin.got) return
-        const dx = coin.x - player.x
-        const dy = coin.y - (box.y + box.h / 2)
-        if (dx * dx + dy * dy < 32 * 32) fresh.push(coin)
+        if (reachesCoin(coin, Math.sin((coin.x + clock) / 12) * 4)) fresh.push(coin)
       })
       let picked = 0
       let saved = false
@@ -473,7 +536,7 @@ export function Jogo() {
         saved = earnRef.current(fresh.length)
       }
 
-      if (player.y > VIEW_H + 80 || (level.fly && player.y > VIEW_H - 70)) {
+      if (level.fly ? flyHalfBelow(player.y) : player.y > VIEW_H + 80) {
         lives -= 1
         if (lives <= 0) {
           lives = 3
@@ -481,7 +544,13 @@ export function Jogo() {
         } else {
           status = level.fly ? 'Saiu do céu.' : 'Caiu no vão.'
         }
-        spawn()
+        if (level.fly) {
+          waiting = true
+          player.vx = 0
+          player.vy = 0
+        } else {
+          spawn()
+        }
         publish()
         return
       }
@@ -611,13 +680,13 @@ export function Jogo() {
         context.restore()
       }
 
-      if (won || banner > 0) {
+      if (won || banner > 0 || waiting) {
         context.fillStyle = 'rgba(23, 21, 31, .45)'
         context.fillRect(0, 0, VIEW_W, VIEW_H)
         context.fillStyle = '#fff'
         context.font = '700 42px Outfit, sans-serif'
         context.textAlign = 'center'
-        context.fillText(won ? 'A JUNA chegou!' : level.name, VIEW_W / 2, VIEW_H / 2)
+        context.fillText(won ? 'A JUNA chegou!' : waiting ? status : level.name, VIEW_W / 2, VIEW_H / 2)
       }
     }
 
@@ -672,6 +741,38 @@ export function Jogo() {
           data[index + 3] = Math.max(0, 255 - (green - rest) * 10)
         }
       }
+      for (let row = 0; row < 3; row += 1) {
+        for (let col = 0; col < 4; col += 1) {
+          const x0 = COLS[col]
+          const x1 = COLS[col + 1]
+          const y0 = ROWS[row]
+          const y1 = ROWS[row + 1]
+          let minX = x1
+          let maxX = x0
+          let minY = y1
+          let maxY = y0
+          for (let y = y0; y < y1; y += 1) {
+            for (let x = x0; x < x1; x += 1) {
+              if (data[(y * scratch.width + x) * 4 + 3] > 24) {
+                if (x < minX) minX = x
+                if (x > maxX) maxX = x
+                if (y < minY) minY = y
+                if (y > maxY) maxY = y
+              }
+            }
+          }
+          if (maxX > minX && maxY > minY) {
+            poseBounds[row][col] = {
+              left: minX - x0,
+              right: maxX - x0,
+              top: minY - y0,
+              bottom: maxY - y0
+            }
+          }
+        }
+      }
+      flyBodyTop = Math.min(...poseBounds[2].map((bounds) => bounds.top))
+      flyBodyBottom = Math.max(...poseBounds[2].map((bounds) => bounds.bottom))
       scratchContext.putImageData(pixels, 0, 0)
       sheet.image = scratch
       sheet.ready = true
@@ -704,6 +805,7 @@ export function Jogo() {
         <span>Vidas {hud.lives}</span>
         <span>{hud.status}</span>
         <button type="button" onClick={() => { reset.current = true }}>De novo</button>
+        {hud.waiting ? <button type="button" onClick={() => { retry.current = true }}>Tentar de novo</button> : null}
       </div>
       <canvas
         ref={canvasRef}
