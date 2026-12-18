@@ -687,6 +687,10 @@ export function Jogo() {
         context.font = '700 42px Outfit, sans-serif'
         context.textAlign = 'center'
         context.fillText(won ? 'A JUNA chegou!' : waiting ? status : level.name, VIEW_W / 2, VIEW_H / 2)
+        if (waiting) {
+          context.font = '700 22px Outfit, sans-serif'
+          context.fillText('Espaço ou Tentar de novo', VIEW_W / 2, VIEW_H / 2 + 42)
+        }
       }
     }
 
@@ -713,6 +717,7 @@ export function Jogo() {
       const name = map[event.code]
       if (!name) return
       event.preventDefault()
+      if (down && waiting && name === 'jump' && !event.repeat) retry.current = true
       keys.current[name] = down
     }
     const down = (event) => onKey(event, true)
@@ -821,7 +826,7 @@ export function Jogo() {
         <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
         <button type="button" className="is-jump" aria-label="Pular" onPointerDown={() => hold('jump', true)} onPointerUp={() => hold('jump', false)} onPointerLeave={() => hold('jump', false)}>Pular</button>
       </div>
-      <p className="jogo-help">Setas ou WASD. No chão, espaço pula e para baixo a JUNA rasteira. No céu, toque, espaço ou para cima bate a asa.</p>
+      <p className="jogo-help">Setas ou WASD. No chão, espaço pula e para baixo a JUNA rasteira. No céu, toque, espaço ou para cima bate a asa. Se cair no céu, espaço ou Tentar de novo recomeça a fase.</p>
     </main>
   )
 }
