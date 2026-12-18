@@ -135,6 +135,14 @@ export function CartProvider({ children }) {
       setPurchases(null)
       setToast(`Oi, ${data.user.name}.`)
     },
+    async loginWithGoogle(credential) {
+      const data = await api('/auth/google', { method: 'POST', body: { credential }, token: '' })
+      setToken(data.token)
+      setUser(data.user)
+      setSaldo(data.user.coins)
+      setPurchases(data.created ? [] : null)
+      setToast(data.created ? `Conta criada. Oi, ${data.user.name}.` : `Oi, ${data.user.name}.`)
+    },
     logout() {
       setToken('')
       setUser(null)

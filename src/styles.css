@@ -1816,6 +1816,25 @@ body.cart-open { overflow: hidden; }
 .conta h1 { margin: 8px 0 6px; font-size: clamp(32px, 10vw, 46px); }
 .conta h2 { margin: 28px 0 0; font-size: 22px; }
 .conta form { display: grid; gap: 12px; margin-top: 18px; }
+.conta-google { display: grid; gap: 12px; margin-top: 18px; }
+.conta-google-button { min-height: 44px; display: flex; justify-content: center; }
+.conta-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.conta-or::before,
+.conta-or::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--ink);
+  opacity: .15;
+}
 .conta-captcha { min-height: 78px; overflow: hidden; }
 .conta-fax {
   position: absolute;

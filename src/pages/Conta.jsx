@@ -4,7 +4,7 @@ import { formatCoins } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
 
 export function Conta() {
-  const { user, saldo, purchases, login, register, logout, loadPurchases } = useCart()
+  const { user, saldo, purchases, login, loginWithGoogle, register, logout, loadPurchases } = useCart()
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -12,11 +12,14 @@ export function Conta() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [siteKey, setSiteKey] = useState('')
+  const [googleClientId, setGoogleClientId] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [fax, setFax] = useState('')
   const [captchaTry, setCaptchaTry] = useState(0)
   const captchaBox = useRef(null)
   const widgetId = useRef(null)
+  const googleBox = useRef(null)
+  const googleEnter = useRef(null)
 
   useEffect(() => {
     if (!user) {
@@ -29,7 +32,20 @@ export function Conta() {
 
   useEffect(() => {
     api('/auth/captcha').then((data) => setSiteKey(data.siteKey || '')).catch(() => setSiteKey(''))
+    api('/auth/google').then((data) => setGoogleClientId(data.clientId || '')).catch(() => setGoogleClientId(''))
   }, [])
+
+  googleEnter.current = async (credential) => {
+    setBusy(true)
+    setError('')
+    try {
+      await loginWithGoogle(credential)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   useEffect(() => {
     if (!siteKey || user) return undefined
@@ -84,6 +100,41 @@ export function Conta() {
       widgetId.current = null
     }
   }, [mode, captchaTry])
+
+  useEffect(() => {
+    if (!googleClientId || user) return undefined
+    let cancelled = false
+    const scriptId = 'google-gsi'
+    if (!document.getElementById(scriptId)) {
+      const script = document.createElement('script')
+      script.id = scriptId
+      script.src = 'https://accounts.google.com/gsi/client'
+      script.async = true
+      document.head.appendChild(script)
+    }
+    const timer = window.setInterval(() => {
+      if (cancelled || !window.google?.accounts?.id || !googleBox.current) return
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: (response) => googleEnter.current?.(response.credential)
+      })
+      googleBox.current.innerHTML = ''
+      window.google.accounts.id.renderButton(googleBox.current, {
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        locale: 'pt-BR',
+        width: Math.min(Math.max(googleBox.current.clientWidth || 320, 240), 400)
+      })
+      window.clearInterval(timer)
+    }, 200)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      if (googleBox.current) googleBox.current.innerHTML = ''
+    }
+  }, [googleClientId, user])
 
   async function submit(event) {
     event.preventDefault()
@@ -146,6 +197,12 @@ export function Conta() {
       <p className="eyebrow">CONTA</p>
       <h1>{mode === 'login' ? 'Entrar' : 'Criar conta'}</h1>
       <p className="conta-lead">O saldo e as compras ficam nesta conta. Os preços continuam fictícios.</p>
+      {googleClientId ? (
+        <div className="conta-google">
+          <div className="conta-google-button" ref={googleBox} />
+          <p className="conta-or">ou</p>
+        </div>
+      ) : null}
       <form onSubmit={submit}>
         {mode === 'register' ? (
           <label>
