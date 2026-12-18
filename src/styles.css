@@ -1816,6 +1816,14 @@ body.cart-open { overflow: hidden; }
 .conta h1 { margin: 8px 0 6px; font-size: clamp(32px, 10vw, 46px); }
 .conta h2 { margin: 28px 0 0; font-size: 22px; }
 .conta form { display: grid; gap: 12px; margin-top: 18px; }
+.conta-captcha { min-height: 78px; overflow: hidden; }
+.conta-fax {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 
 .conta label {
   display: grid;

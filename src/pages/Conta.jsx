@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { api } from '../api'
 import { formatCoins } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
 
@@ -10,6 +11,12 @@ export function Conta() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [siteKey, setSiteKey] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [fax, setFax] = useState('')
+  const [captchaTry, setCaptchaTry] = useState(0)
+  const captchaBox = useRef(null)
+  const widgetId = useRef(null)
 
   useEffect(() => {
     if (!user) {
@@ -20,15 +27,58 @@ export function Conta() {
     return undefined
   }, [user, loadPurchases])
 
+  useEffect(() => {
+    api('/auth/captcha').then((data) => setSiteKey(data.siteKey || '')).catch(() => setSiteKey(''))
+  }, [])
+
+  useEffect(() => {
+    if (!siteKey) return undefined
+    let cancelled = false
+    const scriptId = 'recaptcha-script'
+    if (!document.getElementById(scriptId)) {
+      const script = document.createElement('script')
+      script.id = scriptId
+      script.src = 'https://www.google.com/recaptcha/api.js?render=explicit'
+      script.async = true
+      document.head.appendChild(script)
+    }
+    const timer = window.setInterval(() => {
+      if (!window.grecaptcha?.render || !captchaBox.current) return
+      window.clearInterval(timer)
+      window.grecaptcha.ready(() => {
+        if (cancelled || !captchaBox.current || widgetId.current !== null) return
+        widgetId.current = window.grecaptcha.render(captchaBox.current, {
+          sitekey: siteKey,
+          callback: (token) => setCaptchaToken(token),
+          'expired-callback': () => setCaptchaToken('')
+        })
+      })
+    }, 200)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      widgetId.current = null
+      if (captchaBox.current) captchaBox.current.innerHTML = ''
+    }
+  }, [siteKey, mode, captchaTry])
+
   async function submit(event) {
     event.preventDefault()
+    if (siteKey && !captchaToken) {
+      setError('Confirme que você não é um robô.')
+      return
+    }
     setBusy(true)
     setError('')
     try {
-      if (mode === 'login') await login({ email, password })
-      else await register({ name, email, password })
+      const payload = { email, password, captcha: captchaToken, fax }
+      if (mode === 'login') await login(payload)
+      else await register({ ...payload, name })
       setPassword('')
+      setCaptchaToken('')
     } catch (err) {
+      setCaptchaToken('')
+      setCaptchaTry((current) => current + 1)
       setError(err.message)
     } finally {
       setBusy(false)
@@ -88,6 +138,11 @@ export function Conta() {
           Senha
           <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={6} required />
         </label>
+        <label className="conta-fax" aria-hidden="true">
+          Fax
+          <input tabIndex={-1} autoComplete="off" value={fax} onChange={(event) => setFax(event.target.value)} />
+        </label>
+        {siteKey ? <div className="conta-captcha" ref={captchaBox} /> : null}
         {error ? <p className="conta-error">{error}</p> : null}
         <button className="primary-button" type="submit" disabled={busy}>
           {busy ? 'Um instante…' : mode === 'login' ? 'Entrar' : 'Cadastrar'}
