@@ -5,6 +5,7 @@ import { Footer } from './components/Footer'
 import { CartDrawer } from './components/CartDrawer'
 import { Toast } from './components/Toast'
 import { Home } from './pages/Home'
+import { Jogo } from './pages/Jogo'
 import { Colaboradoras } from './pages/Colaboradoras'
 
 function ScrollToHash() {
@@ -26,9 +27,11 @@ export function App() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    document.title = pathname === '/colaboradoras'
-      ? 'JUNA | Colaboradoras'
-      : 'JUNA | Lentes de anime'
+    const titles = {
+      '/jogar': 'JUNA | Jogar',
+      '/colaboradoras': 'JUNA | Colaboradoras'
+    }
+    document.title = titles[pathname] ?? 'JUNA | Lentes de anime'
   }, [pathname])
 
   return (
@@ -37,6 +40,7 @@ export function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/jogar" element={<Jogo />} />
         <Route path="/colaboradoras" element={<Colaboradoras />} />
         <Route path="/pages/perfil/colaboradoras" element={<Navigate to="/colaboradoras" replace />} />
         <Route path="/pages/perfil/colaboradoras.html" element={<Navigate to="/colaboradoras" replace />} />

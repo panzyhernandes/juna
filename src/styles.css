@@ -1747,4 +1747,75 @@ body.cart-open { overflow: hidden; }
     width: max-content;
     max-width: calc(100% - 32px);
   }
+
+  .jogo { padding: 28px 7% 70px; }
+  .jogo h1 { font-size: clamp(36px, 5vw, 56px); }
+  .jogo-screen { width: min(100%, 1100px, calc((100dvh - 340px) * 16 / 9)); }
 }
+
+.jogo {
+  padding: 20px 16px 36px;
+}
+
+.jogo h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(32px, 10vw, 46px);
+}
+
+.jogo-lead,
+.jogo-help {
+  margin: 0;
+  color: var(--muted);
+}
+
+.jogo-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin: 14px 0;
+  font-weight: 700;
+}
+
+.jogo-hud button,
+.jogo-pad button {
+  border: 3px solid var(--ink);
+  background: #fff;
+  border-radius: 999px;
+  font: 700 15px Outfit, sans-serif;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.jogo-hud button { padding: 6px 14px; }
+
+.jogo-screen {
+  display: block;
+  width: min(100%, 1100px, calc((100dvh - 280px) * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  background: #d9ecff;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--yellow);
+  touch-action: none;
+}
+
+.jogo-pad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.jogo-pad button {
+  min-height: 52px;
+  touch-action: none;
+}
+
+.jogo-pad .is-jump {
+  background: var(--yellow);
+}
+
+.jogo-help { margin-top: 12px; font-size: 14px; }

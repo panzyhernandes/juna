@@ -43,6 +43,7 @@ export function Header() {
         {links.map((link) => (
           <a key={link.hash} href={sectionHref(link.hash)} onClick={closeMenu}>{link.label}</a>
         ))}
+        <Link to="/jogar" onClick={closeMenu}>Jogar</Link>
         <Link to="/colaboradoras" onClick={closeMenu}>Colaboradoras</Link>
       </nav>
       <button className="cart-button" type="button" aria-label="Abrir sacola" onClick={() => { closeMenu(); openCart(); }}>
