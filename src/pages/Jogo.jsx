@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useCart } from '../cart/CartContext'
 
 const SHEET = '/assets/sprites/sprite%20doze%20poses.png'
 const COLS = [0, 384, 768, 1152, 1536]
@@ -189,6 +190,9 @@ export function Jogo() {
   const canvasRef = useRef(null)
   const keys = useRef({})
   const reset = useRef(false)
+  const { saldo, earn } = useCart()
+  const earnRef = useRef(earn)
+  earnRef.current = earn
   const [hud, setHud] = useState({
     phase: 1,
     phases: LEVELS.length,
@@ -354,23 +358,23 @@ export function Jogo() {
       player.run += Math.abs(player.vx)
       player.slide += Math.abs(player.vx)
 
-      let picked = false
+      let picked = 0
       coins.forEach((coin) => {
         if (coin.got) return
         const dx = coin.x - player.x
         const dy = coin.y - (box.y + box.h / 2)
         if (dx * dx + dy * dy < 32 * 32) {
           coin.got = true
-          picked = true
+          picked += 1
         }
       })
+      if (picked > 0) earnRef.current(picked)
 
       if (player.y > VIEW_H + 80) {
         lives -= 1
         if (lives <= 0) {
           lives = 3
-          coins = makeCoins(level)
-          status = 'As lentes voltaram. Tenta de novo.'
+          status = 'As moedas ficam no saldo. A fase recomeça.'
         } else {
           status = 'Caiu no vão.'
         }
@@ -395,9 +399,9 @@ export function Jogo() {
         return
       }
 
-      if (picked) {
+      if (picked > 0) {
         const left = coins.some((coin) => !coin.got)
-        status = left ? 'Lente guardada.' : 'Todas as lentes. Agora a bandeira.'
+        status = left ? 'Moeda no saldo.' : 'Todas as moedas. Agora a bandeira.'
         publish()
       }
     }
@@ -577,15 +581,16 @@ export function Jogo() {
     <main className="jogo">
       <p className="eyebrow">JOGO</p>
       <h1>JUNA Run</h1>
-      <p className="jogo-lead">Três fases. A bandeira abre o cenário seguinte. As moedas são as lentes.</p>
+      <p className="jogo-lead">Três fases. Cada moeda entra no saldo e paga a loja.</p>
       <div className="jogo-hud">
         <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
-        <span>Lentes {hud.coins}/{hud.total}</span>
+        <span>Moedas {hud.coins}/{hud.total}</span>
+        <span>Saldo {saldo}</span>
         <span>Vidas {hud.lives}</span>
         <span>{hud.status}</span>
         <button type="button" onClick={() => { reset.current = true }}>De novo</button>
       </div>
-      <canvas ref={canvasRef} className="jogo-screen" aria-label="Fase da JUNA. Corre até a bandeira e junta as lentes." />
+      <canvas ref={canvasRef} className="jogo-screen" aria-label="Fase da JUNA. Corre até a bandeira e junta as moedas." />
       <div className="jogo-pad">
         <button type="button" aria-label="Esquerda" onPointerDown={() => hold('left', true)} onPointerUp={() => hold('left', false)} onPointerLeave={() => hold('left', false)}>←</button>
         <button type="button" aria-label="Direita" onPointerDown={() => hold('right', true)} onPointerUp={() => hold('right', false)} onPointerLeave={() => hold('right', false)}>→</button>

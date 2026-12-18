@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
-import { formatPrice } from '../data/catalog'
+import { coinPrice, formatCoins, formatPrice } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
 
 export function CartDrawer() {
   const {
-    items, total, open, summary, closeCart, showSummary, hideSummary, changeQty, remove
+    items, total, saldo, coinsDue, open, summary, closeCart, showSummary, hideSummary, changeQty, remove, pay
   } = useCart()
 
   useEffect(() => {
@@ -31,8 +31,9 @@ export function CartDrawer() {
           <button className="icon-button" type="button" onClick={closeCart}>Fechar</button>
         </div>
         <div className="cart-body">
+          <p className="cart-saldo">Saldo <strong>{formatCoins(saldo)}</strong></p>
           {items.length === 0 ? (
-            <p className="cart-empty">Sua sacola ainda está vazia.</p>
+            <p className="cart-empty">Sua sacola ainda está vazia. As moedas do jogo entram neste saldo.</p>
           ) : items.map((item) => (
             <div className="cart-line" key={item.id}>
               <div>
@@ -49,7 +50,7 @@ export function CartDrawer() {
                   </div>
                 )}
               </div>
-              <strong>{formatPrice(item.total)}</strong>
+              <strong>{formatCoins(coinPrice(item.product.price) * item.qty)}</strong>
             </div>
           ))}
         </div>
@@ -57,15 +58,18 @@ export function CartDrawer() {
           <div className="cart-foot">
             <div className="cart-total">
               <span>Total</span>
-              <strong>{formatPrice(total)}</strong>
+              <strong>{formatCoins(coinsDue)}</strong>
             </div>
+            <p className="cart-note">{formatPrice(total)} na vitrine. O saldo paga em moedas, sem cobrança real.</p>
             {summary ? (
-              <>
-                <p className="cart-note">Resumo visual. A sacola fica salva neste navegador, sem cobrança e sem PIX.</p>
-                <button className="primary-button" type="button" onClick={hideSummary}>Voltar à sacola</button>
-              </>
+              <button className="primary-button" type="button" onClick={hideSummary}>Voltar à sacola</button>
             ) : (
-              <button className="primary-button" type="button" onClick={showSummary}>Ver resumo</button>
+              <>
+                <button className="primary-button" type="button" onClick={showSummary}>Ver resumo</button>
+                <button className="primary-button" type="button" onClick={pay} disabled={saldo < coinsDue}>
+                  {saldo < coinsDue ? `Faltam ${coinsDue - saldo} moedas` : 'Pagar com o saldo'}
+                </button>
+              </>
             )}
           </div>
         ) : null}

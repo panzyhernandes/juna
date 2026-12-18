@@ -16,7 +16,7 @@ const links = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const { count, openCart } = useCart()
+  const { count, saldo, openCart } = useCart()
   const { pathname } = useLocation()
 
   function closeMenu() {
@@ -46,9 +46,12 @@ export function Header() {
         <Link to="/jogar" onClick={closeMenu}>Jogar</Link>
         <Link to="/colaboradoras" onClick={closeMenu}>Colaboradoras</Link>
       </nav>
-      <button className="cart-button" type="button" aria-label="Abrir sacola" onClick={() => { closeMenu(); openCart(); }}>
-        Sacola <span>{count}</span>
-      </button>
+      <div className="topbar-actions">
+        <span className="saldo" aria-label={`Saldo de ${saldo} moedas`}>{saldo} moedas</span>
+        <button className="cart-button" type="button" aria-label="Abrir sacola" onClick={() => { closeMenu(); openCart(); }}>
+          Sacola <span>{count}</span>
+        </button>
+      </div>
     </header>
   )
 }

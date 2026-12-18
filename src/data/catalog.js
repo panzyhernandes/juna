@@ -199,6 +199,15 @@ export function formatPrice(value) {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
+export function coinPrice(value) {
+  return Math.round(value)
+}
+
+export function formatCoins(value) {
+  const amount = Math.round(value)
+  return `${amount} ${amount === 1 ? 'moeda' : 'moedas'}`
+}
+
 export function lineTotal(price, qty) {
   return Math.round(price * 100 * qty) / 100
 }

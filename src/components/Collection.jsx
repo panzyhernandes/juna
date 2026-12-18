@@ -1,4 +1,4 @@
-import { cutById, hairById, lensById, formatPrice } from '../data/catalog'
+import { coinPrice, cutById, formatCoins, formatPrice, hairById, lensById } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
 import { HairSwatch } from './HairSwatch'
 import { LensGraphic } from './LensGraphic'
@@ -29,7 +29,7 @@ export function Collection({ collection }) {
                 <h3>{product.name}</h3>
                 <p>{product.detail}</p>
               </div>
-              <strong>{formatPrice(product.price)}</strong>
+              <strong>{formatPrice(product.price)}<small>{formatCoins(coinPrice(product.price))}</small></strong>
             </div>
             <button className="add-button" type="button" onClick={() => add(product.id)}>
               Adicionar à sacola <span>＋</span>
