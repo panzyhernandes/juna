@@ -358,17 +358,23 @@ export function Jogo() {
       player.run += Math.abs(player.vx)
       player.slide += Math.abs(player.vx)
 
-      let picked = 0
+      const fresh = []
       coins.forEach((coin) => {
         if (coin.got) return
         const dx = coin.x - player.x
         const dy = coin.y - (box.y + box.h / 2)
-        if (dx * dx + dy * dy < 32 * 32) {
-          coin.got = true
-          picked += 1
-        }
+        if (dx * dx + dy * dy < 32 * 32) fresh.push(coin)
       })
-      if (picked > 0) earnRef.current(picked)
+      let picked = 0
+      if (fresh.length) {
+        if (earnRef.current(fresh.length)) {
+          fresh.forEach((coin) => { coin.got = true })
+          picked = fresh.length
+        } else if (status !== 'Entre para guardar as moedas.') {
+          status = 'Entre para guardar as moedas.'
+          publish()
+        }
+      }
 
       if (player.y > VIEW_H + 80) {
         lives -= 1
@@ -581,7 +587,7 @@ export function Jogo() {
     <main className="jogo">
       <p className="eyebrow">JOGO</p>
       <h1>JUNA Run</h1>
-      <p className="jogo-lead">Três fases. Cada moeda entra no saldo e paga a loja.</p>
+      <p className="jogo-lead">Três fases. Cada moeda entra no saldo da sua conta e paga a loja.</p>
       <div className="jogo-hud">
         <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
         <span>Moedas {hud.coins}/{hud.total}</span>

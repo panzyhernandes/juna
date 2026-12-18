@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { api, getToken, setToken } from '../api'
 import { coinPrice, lineTotal, productById } from '../data/catalog'
 
 const STORAGE_KEY = 'juna-cart'
-const SALDO_KEY = 'juna-saldo'
 const CartContext = createContext(null)
 
 function loadCart() {
@@ -17,32 +17,47 @@ function loadCart() {
   }
 }
 
-function loadSaldo() {
-  const value = Number(localStorage.getItem(SALDO_KEY))
-  if (!Number.isFinite(value) || value < 0) return 0
-  return Math.floor(value)
-}
-
 export function CartProvider({ children }) {
   const [items, setItems] = useState(loadCart)
-  const [saldo, setSaldo] = useState(loadSaldo)
+  const [saldo, setSaldo] = useState(0)
+  const [user, setUser] = useState(null)
+  const [purchases, setPurchases] = useState(null)
   const [open, setOpen] = useState(false)
   const [summary, setSummary] = useState(false)
   const [toast, setToast] = useState('')
+  const coinWarn = useRef(0)
+
+  useEffect(() => {
+    localStorage.removeItem('juna-saldo')
+  }, [])
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   }, [items])
 
   useEffect(() => {
-    localStorage.setItem(SALDO_KEY, String(saldo))
-  }, [saldo])
-
-  useEffect(() => {
     if (!toast) return undefined
     const timer = window.setTimeout(() => setToast(''), 2300)
     return () => window.clearTimeout(timer)
   }, [toast])
+
+  useEffect(() => {
+    if (!getToken()) return undefined
+    let active = true
+    api('/me')
+      .then((me) => {
+        if (!active) return
+        setUser(me)
+        setSaldo(me.coins)
+      })
+      .catch(() => {
+        if (!active) return
+        setToken('')
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const count = items.reduce((sum, item) => sum + item.qty, 0)
   const detailed = items.map((item) => {
@@ -52,12 +67,20 @@ export function CartProvider({ children }) {
   const total = detailed.reduce((sum, item) => sum + item.total, 0)
   const coinsDue = detailed.reduce((sum, item) => sum + coinPrice(item.product.price) * item.qty, 0)
 
+  const loadPurchases = useCallback(async () => {
+    const rows = await api('/purchases')
+    setPurchases(rows)
+    return rows
+  }, [])
+
   const value = useMemo(() => ({
     items: detailed,
     count,
     total,
     saldo,
     coinsDue,
+    user,
+    purchases,
     open,
     summary,
     toast,
@@ -96,24 +119,72 @@ export function CartProvider({ children }) {
     remove(id) {
       setItems((current) => current.filter((item) => item.id !== id))
     },
+    async register(form) {
+      const data = await api('/auth/register', { method: 'POST', body: form, token: '' })
+      setToken(data.token)
+      setUser(data.user)
+      setSaldo(data.user.coins)
+      setPurchases([])
+      setToast(`Conta criada. Oi, ${data.user.name}.`)
+    },
+    async login(form) {
+      const data = await api('/auth/login', { method: 'POST', body: form, token: '' })
+      setToken(data.token)
+      setUser(data.user)
+      setSaldo(data.user.coins)
+      setPurchases(null)
+      setToast(`Oi, ${data.user.name}.`)
+    },
+    logout() {
+      setToken('')
+      setUser(null)
+      setSaldo(0)
+      setPurchases(null)
+      setToast('Você saiu da conta.')
+    },
+    loadPurchases,
     earn(amount = 1) {
       const gain = Math.floor(amount)
-      if (gain < 1) return
-      setSaldo((current) => current + gain)
+      if (gain < 1) return false
+      if (!user) {
+        const now = Date.now()
+        if (now - coinWarn.current > 2500) {
+          coinWarn.current = now
+          setToast('Entre para guardar as moedas no saldo.')
+        }
+        return false
+      }
+      api('/coins', { method: 'POST', body: { amount: gain } })
+        .then((data) => setSaldo(data.coins))
+        .catch(() => setToast('Não deu para guardar a moeda.'))
+      return true
     },
-    pay() {
+    async pay() {
       if (coinsDue < 1) return
+      if (!user) {
+        setToast('Entre para pagar com o saldo.')
+        return
+      }
       if (saldo < coinsDue) {
         setToast(`Faltam ${coinsDue - saldo} moedas no saldo.`)
         return
       }
-      setSaldo((current) => current - coinsDue)
-      setItems([])
-      setSummary(false)
-      setOpen(false)
-      setToast(`Pago com ${coinsDue} moedas.`)
+      try {
+        const data = await api('/purchases', {
+          method: 'POST',
+          body: { items: items.map((item) => ({ id: item.id, qty: item.qty })) }
+        })
+        setSaldo(data.coins)
+        setItems([])
+        setPurchases((current) => [data, ...current])
+        setSummary(false)
+        setOpen(false)
+        setToast(`Pago com ${data.total_coins} moedas.`)
+      } catch (error) {
+        setToast(error.message)
+      }
     }
-  }), [detailed, count, total, saldo, coinsDue, open, summary, toast])
+  }), [detailed, count, total, saldo, coinsDue, user, purchases, open, summary, toast, items, loadPurchases])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

@@ -1780,6 +1780,8 @@ body.cart-open { overflow: hidden; }
 
   .jogo { padding: 28px 7% 70px; }
   .jogo h1 { font-size: clamp(36px, 5vw, 56px); }
+  .conta { padding: 28px 7% 70px; max-width: 720px; }
+  .conta h1 { font-size: clamp(36px, 5vw, 56px); }
   .jogo-screen { width: min(100%, 1100px, calc((100dvh - 340px) * 16 / 9)); }
 }
 
@@ -1805,6 +1807,59 @@ body.cart-open { overflow: hidden; }
     border: 0;
   }
 }
+
+.conta {
+  padding: 20px 16px 48px;
+  max-width: 560px;
+}
+
+.conta h1 { margin: 8px 0 6px; font-size: clamp(32px, 10vw, 46px); }
+.conta h2 { margin: 28px 0 0; font-size: 22px; }
+.conta form { display: grid; gap: 12px; margin-top: 18px; }
+
+.conta label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.conta input {
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font: inherit;
+  background: #fff;
+}
+
+.conta .primary-button,
+.conta .ghost-button { width: 100%; margin-top: 6px; }
+
+.conta-lead { margin: 0; color: var(--muted); line-height: 1.6; }
+.conta-error { margin: 0; color: var(--darkrose); font-weight: 700; }
+.conta-saldo { font-weight: 700; }
+.conta-switch {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--darkrose);
+  font: 700 14px Outfit, sans-serif;
+  cursor: pointer;
+}
+
+.purchase {
+  margin-top: 12px;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.purchase div { display: flex; justify-content: space-between; gap: 12px; }
+.purchase time { color: var(--muted); font-size: 12px; }
+.purchase ul { margin: 8px 0 0; padding-left: 18px; }
 
 .jogo {
   padding: 20px 16px 36px;

@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { coinPrice, formatCoins, formatPrice } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
 
 export function CartDrawer() {
   const {
-    items, total, saldo, coinsDue, open, summary, closeCart, showSummary, hideSummary, changeQty, remove, pay
+    items, total, saldo, coinsDue, user, open, summary, closeCart, showSummary, hideSummary, changeQty, remove, pay
   } = useCart()
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (!open) return undefined
@@ -33,7 +35,11 @@ export function CartDrawer() {
         <div className="cart-body">
           <p className="cart-saldo">Saldo <strong>{formatCoins(saldo)}</strong></p>
           {items.length === 0 ? (
-            <p className="cart-empty">Sua sacola ainda está vazia. As moedas do jogo entram neste saldo.</p>
+            <p className="cart-empty">
+              {user
+                ? 'Sua sacola ainda está vazia. As moedas do jogo entram neste saldo.'
+                : 'Sua sacola ainda está vazia. Entre na conta para guardar as moedas.'}
+            </p>
           ) : items.map((item) => (
             <div className="cart-line" key={item.id}>
               <div>
@@ -66,8 +72,20 @@ export function CartDrawer() {
             ) : (
               <>
                 <button className="primary-button" type="button" onClick={showSummary}>Ver resumo</button>
-                <button className="primary-button" type="button" onClick={pay} disabled={saldo < coinsDue}>
-                  {saldo < coinsDue ? `Faltam ${coinsDue - saldo} moedas` : 'Pagar com o saldo'}
+                <button
+                  className="primary-button"
+                  type="button"
+                  onClick={() => {
+                    if (!user) {
+                      closeCart()
+                      navigate('/conta')
+                      return
+                    }
+                    pay()
+                  }}
+                  disabled={Boolean(user) && saldo < coinsDue}
+                >
+                  {!user ? 'Entre para pagar' : saldo < coinsDue ? `Faltam ${coinsDue - saldo} moedas` : 'Pagar com o saldo'}
                 </button>
               </>
             )}

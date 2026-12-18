@@ -16,7 +16,7 @@ const links = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const { count, saldo, openCart } = useCart()
+  const { count, saldo, user, openCart } = useCart()
   const { pathname } = useLocation()
 
   function closeMenu() {
@@ -45,9 +45,12 @@ export function Header() {
         ))}
         <Link to="/jogar" onClick={closeMenu}>Jogar</Link>
         <Link to="/colaboradoras" onClick={closeMenu}>Colaboradoras</Link>
+        {user ? <Link to="/conta" onClick={closeMenu}>{user.name.split(' ')[0]}</Link> : null}
       </nav>
       <div className="topbar-actions">
-        <span className="saldo" aria-label={`Saldo de ${saldo} moedas`}>{saldo} moedas</span>
+        <Link className="saldo" to="/conta" onClick={closeMenu} aria-label={user ? `Saldo de ${saldo} moedas` : 'Entrar na conta'}>
+          {user ? `${saldo} moedas` : 'Entrar'}
+        </Link>
         <button className="cart-button" type="button" aria-label="Abrir sacola" onClick={() => { closeMenu(); openCart(); }}>
           Sacola <span>{count}</span>
         </button>
