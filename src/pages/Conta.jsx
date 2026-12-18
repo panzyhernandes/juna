@@ -32,7 +32,7 @@ export function Conta() {
   }, [])
 
   useEffect(() => {
-    if (!siteKey) return undefined
+    if (!siteKey || user) return undefined
     let cancelled = false
     const scriptId = 'recaptcha-script'
     if (!document.getElementById(scriptId)) {
@@ -42,16 +42,29 @@ export function Conta() {
       script.async = true
       document.head.appendChild(script)
     }
+    const options = {
+      sitekey: siteKey,
+      callback: (token) => setCaptchaToken(token),
+      'expired-callback': () => setCaptchaToken('')
+    }
     const timer = window.setInterval(() => {
-      if (!window.grecaptcha?.render || !captchaBox.current) return
-      window.clearInterval(timer)
+      if (cancelled || !window.grecaptcha?.render || !captchaBox.current) return
+      if (captchaBox.current.querySelector('iframe')) {
+        window.clearInterval(timer)
+        return
+      }
       window.grecaptcha.ready(() => {
-        if (cancelled || !captchaBox.current || widgetId.current !== null) return
-        widgetId.current = window.grecaptcha.render(captchaBox.current, {
-          sitekey: siteKey,
-          callback: (token) => setCaptchaToken(token),
-          'expired-callback': () => setCaptchaToken('')
-        })
+        if (cancelled || !captchaBox.current || captchaBox.current.querySelector('iframe')) return
+        const box = captchaBox.current
+        try {
+          widgetId.current = window.grecaptcha.render(box, options)
+        } catch {
+          box.innerHTML = ''
+          const fresh = document.createElement('div')
+          box.appendChild(fresh)
+          widgetId.current = window.grecaptcha.render(fresh, options)
+        }
+        window.clearInterval(timer)
       })
     }, 200)
     return () => {
@@ -60,7 +73,17 @@ export function Conta() {
       widgetId.current = null
       if (captchaBox.current) captchaBox.current.innerHTML = ''
     }
-  }, [siteKey, mode, captchaTry])
+  }, [siteKey, user])
+
+  useEffect(() => {
+    setCaptchaToken('')
+    if (widgetId.current === null || !window.grecaptcha?.reset) return
+    try {
+      window.grecaptcha.reset(widgetId.current)
+    } catch {
+      widgetId.current = null
+    }
+  }, [mode, captchaTry])
 
   async function submit(event) {
     event.preventDefault()
