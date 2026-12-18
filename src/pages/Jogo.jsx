@@ -16,28 +16,156 @@ const VIEW_W = 960
 const VIEW_H = 540
 const GROUND = 418
 
-const PLATFORMS = [
-  { x: 0, y: GROUND, w: 680, h: 160 },
-  { x: 790, y: GROUND, w: 390, h: 160 },
-  { x: 1080, y: 330, w: 150, h: 22, oneWay: true },
-  { x: 1280, y: 250, w: 150, h: 22, oneWay: true },
-  { x: 1500, y: GROUND, w: 560, h: 160 },
-  { x: 2180, y: 340, w: 170, h: 22, oneWay: true },
-  { x: 2420, y: 260, w: 170, h: 22, oneWay: true },
-  { x: 2660, y: GROUND, w: 820, h: 160 }
-]
+function ground(x, w) {
+  return { x, y: GROUND, w, h: 160 }
+}
 
-const COIN_SPOTS = [
-  [200, 340], [270, 300], [340, 340],
-  [740, 280],
-  [1120, 270], [1320, 190],
-  [1680, 340], [1760, 290], [1840, 340],
-  [2220, 280], [2460, 200],
-  [2860, 340], [2940, 290], [3020, 340]
-]
+function step(x, y, w = 160) {
+  return { x, y, w, h: 22, oneWay: true }
+}
 
-const FLAG = 3280
-const LEVEL_END = 3480
+const LEVELS = [
+  {
+    name: 'O dia',
+    blurb: 'Fase 1. Corre até a bandeira.',
+    sky: ['#d9ecff', '#f7e7ff'],
+    hill: '#f3b3d8',
+    cloud: 'rgba(255, 255, 255, .85)',
+    dirt: '#5b463c',
+    grass: '#7dba6a',
+    brick: '#ff4d8d',
+    brickTop: '#ffd0e2',
+    flag: '#ff4d8d',
+    platforms: [
+      ground(0, 720),
+      ground(840, 420),
+      step(1100, 330),
+      step(1320, 250),
+      ground(1560, 700),
+      step(2380, 350),
+      step(2580, 270),
+      step(2780, 340, 180),
+      ground(3000, 520),
+      ground(3640, 260),
+      step(3980, 330),
+      step(4180, 240),
+      step(4380, 320),
+      ground(4580, 820),
+      step(5520, 360, 180),
+      step(5740, 290, 180),
+      step(5960, 220, 180),
+      ground(6180, 900)
+    ],
+    coins: [
+      [220, 340], [290, 300], [360, 340],
+      [780, 280],
+      [1140, 270], [1360, 190],
+      [1760, 340], [1840, 290], [1920, 340],
+      [2420, 290], [2620, 210], [2820, 280],
+      [3180, 340], [3260, 290], [3340, 340],
+      [3700, 270],
+      [4020, 270], [4220, 180], [4420, 260],
+      [4900, 340], [5000, 290], [5100, 340],
+      [5560, 300], [5780, 230], [6000, 160],
+      [6500, 340], [6600, 290], [6700, 340]
+    ],
+    flagX: 6880,
+    end: 7280
+  },
+  {
+    name: 'A noite',
+    blurb: 'Fase 2, a noite. Outro céu, outra bandeira.',
+    sky: ['#071426', '#24143a'],
+    hill: '#12304a',
+    cloud: 'rgba(170, 230, 255, .35)',
+    dirt: '#101820',
+    grass: '#00c8b8',
+    brick: '#ff2bd6',
+    brickTop: '#ffd6f6',
+    flag: '#7af3ff',
+    platforms: [
+      ground(0, 560),
+      ground(680, 340),
+      step(1100, 340),
+      step(1300, 260),
+      step(1500, 190),
+      step(1720, 260),
+      step(1920, 340),
+      ground(2140, 520),
+      ground(2780, 240),
+      step(3100, 330),
+      step(3300, 250),
+      step(3500, 330),
+      ground(3720, 640),
+      ground(4480, 200),
+      ground(4800, 200),
+      step(5080, 320),
+      step(5280, 240),
+      step(5480, 320),
+      ground(5680, 980)
+    ],
+    coins: [
+      [180, 340], [250, 290], [320, 340],
+      [620, 270],
+      [1140, 280], [1340, 200], [1540, 130], [1760, 200], [1960, 280],
+      [2300, 340], [2400, 290], [2500, 340],
+      [2840, 270],
+      [3140, 270], [3340, 190], [3540, 270],
+      [3920, 340], [4020, 290], [4120, 340],
+      [4540, 270], [4860, 270],
+      [5120, 260], [5320, 180], [5520, 260],
+      [6000, 340], [6100, 290], [6200, 340],
+      [6400, 300]
+    ],
+    flagX: 6460,
+    end: 6860
+  },
+  {
+    name: 'O pôr do sol',
+    blurb: 'Fase 3, o pôr do sol. Última bandeira.',
+    sky: ['#4a1d3a', '#ff9a6a'],
+    hill: '#8a3058',
+    cloud: 'rgba(255, 214, 160, .45)',
+    dirt: '#3a241c',
+    grass: '#e7b15a',
+    brick: '#ff4d8d',
+    brickTop: '#ffe14a',
+    flag: '#ffe14a',
+    platforms: [
+      ground(0, 980),
+      ground(1100, 360),
+      step(1540, 340),
+      step(1740, 260),
+      step(1940, 180),
+      step(2140, 260),
+      step(2340, 340),
+      ground(2540, 400),
+      ground(3060, 280),
+      step(3420, 300, 200),
+      step(3680, 220, 200),
+      step(3940, 300, 200),
+      ground(4200, 500),
+      step(4820, 350, 200),
+      step(5060, 270, 200),
+      step(5300, 190, 200),
+      ground(5560, 1100)
+    ],
+    coins: [
+      [240, 340], [320, 290], [400, 340], [480, 290],
+      [1040, 280],
+      [1580, 280], [1780, 200], [1980, 120], [2180, 200], [2380, 280],
+      [2700, 340], [2800, 290],
+      [3120, 270],
+      [3480, 240], [3740, 160], [4000, 240],
+      [4400, 340], [4500, 290], [4600, 340],
+      [4880, 290], [5120, 210], [5360, 130],
+      [5900, 340], [6020, 290], [6140, 340],
+      [6400, 300]
+    ],
+    flagX: 6400,
+    end: 6860
+  }
+]
 
 function frameRect(frame) {
   return {
@@ -53,15 +181,23 @@ function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
 }
 
-function makeCoins() {
-  return COIN_SPOTS.map(([x, y]) => ({ x, y, got: false }))
+function makeCoins(level) {
+  return level.coins.map(([x, y]) => ({ x, y, got: false }))
 }
 
 export function Jogo() {
   const canvasRef = useRef(null)
   const keys = useRef({})
   const reset = useRef(false)
-  const [hud, setHud] = useState({ coins: 0, total: COIN_SPOTS.length, lives: 3, status: 'Corre até a bandeira.' })
+  const [hud, setHud] = useState({
+    phase: 1,
+    phases: LEVELS.length,
+    name: LEVELS[0].name,
+    coins: 0,
+    total: LEVELS[0].coins.length,
+    lives: 3,
+    status: LEVELS[0].blurb
+  })
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -84,14 +220,25 @@ export function Jogo() {
       run: 0,
       slide: 0
     }
-    const coins = makeCoins()
+    let levelIndex = 0
+    let level = LEVELS[0]
+    let coins = makeCoins(level)
     let lives = 3
     let won = false
-    let status = 'Corre até a bandeira.'
+    let status = level.blurb
+    let banner = 70
 
     function publish() {
       const coinsGot = coins.filter((coin) => coin.got).length
-      setHud({ coins: coinsGot, total: coins.length, lives, status })
+      setHud({
+        phase: levelIndex + 1,
+        phases: LEVELS.length,
+        name: level.name,
+        coins: coinsGot,
+        total: coins.length,
+        lives,
+        status
+      })
     }
 
     function spawn() {
@@ -126,12 +273,21 @@ export function Jogo() {
         reset.current = false
         won = false
         lives = 3
-        coins.forEach((coin) => { coin.got = false })
-        status = 'Corre até a bandeira.'
+        levelIndex = 0
+        level = LEVELS[0]
+        coins = makeCoins(level)
+        status = level.blurb
+        banner = 70
         spawn()
         publish()
       }
       if (won) return
+      if (banner > 0) {
+        banner -= 1
+        player.vx = 0
+        player.vy = 0
+        return
+      }
 
       const press = keys.current
       const before = body()
@@ -145,7 +301,7 @@ export function Jogo() {
 
       player.x += player.vx
       let box = body()
-      PLATFORMS.forEach((platform) => {
+      level.platforms.forEach((platform) => {
         if (platform.oneWay || !overlaps(box, platform)) return
         if (player.vx > 0) player.x = platform.x - box.w / 2
         if (player.vx < 0) player.x = platform.x + platform.w + box.w / 2
@@ -162,7 +318,7 @@ export function Jogo() {
       }
       if (!jump) press.jumpUsed = false
       if (!jump && player.vy < -4.2) player.vy = -4.2
-      const supported = PLATFORMS.some((platform) => {
+      const supported = level.platforms.some((platform) => {
         const feet = body()
         const across = feet.x < platform.x + platform.w - 4 && feet.x + feet.w > platform.x + 4
         return across && feet.feet >= platform.y - 1 && feet.feet <= platform.y + 2
@@ -175,7 +331,7 @@ export function Jogo() {
         player.y += player.vy
         box = body()
         player.grounded = false
-        PLATFORMS.forEach((platform) => {
+        level.platforms.forEach((platform) => {
           if (!overlaps(box, platform)) return
           const landing = player.vy >= 0 && before.feet <= platform.y + 8
           if (landing) {
@@ -213,7 +369,7 @@ export function Jogo() {
         lives -= 1
         if (lives <= 0) {
           lives = 3
-          coins.forEach((coin) => { coin.got = false })
+          coins = makeCoins(level)
           status = 'As lentes voltaram. Tenta de novo.'
         } else {
           status = 'Caiu no vão.'
@@ -223,9 +379,18 @@ export function Jogo() {
         return
       }
 
-      if (player.x > FLAG && player.grounded) {
-        won = true
-        status = 'Bandeira! A JUNA chegou.'
+      if (player.x > level.flagX && player.grounded) {
+        if (levelIndex < LEVELS.length - 1) {
+          levelIndex += 1
+          level = LEVELS[levelIndex]
+          coins = makeCoins(level)
+          status = level.blurb
+          banner = 80
+          spawn()
+        } else {
+          won = true
+          status = 'Três fases. A JUNA chegou.'
+        }
         publish()
         return
       }
@@ -251,36 +416,37 @@ export function Jogo() {
       const offsetX = (width - VIEW_W * scale) / 2
       const offsetY = (height - VIEW_H * scale) / 2
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
-      context.fillStyle = '#d9ecff'
+      context.fillStyle = level.sky[0]
       context.fillRect(0, 0, width, height)
       context.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * offsetX, ratio * offsetY)
-      const camera = Math.max(0, Math.min(player.x - 280, LEVEL_END - VIEW_W))
+      const camera = Math.max(0, Math.min(player.x - 280, level.end - VIEW_W))
 
       const sky = context.createLinearGradient(0, 0, 0, VIEW_H)
-      sky.addColorStop(0, '#d9ecff')
-      sky.addColorStop(1, '#f7e7ff')
+      sky.addColorStop(0, level.sky[0])
+      sky.addColorStop(1, level.sky[1])
       context.fillStyle = sky
       context.fillRect(0, 0, VIEW_W, VIEW_H)
 
-      context.fillStyle = 'rgba(255, 255, 255, .85)'
-      ;[[80, 70, 90], [420, 110, 70], [760, 60, 110], [1400, 90, 80], [2100, 70, 100], [2900, 100, 90]].forEach(([x, y, w]) => {
+      context.fillStyle = level.cloud
+      for (let x = 40; x < level.end; x += 520) {
+        const drift = (x / 520) % 3
         context.beginPath()
-        context.ellipse(x - camera * 0.35, y, w, 28, 0, 0, Math.PI * 2)
+        context.ellipse(x - camera * 0.35, 62 + drift * 26, 78 + (x % 40), 28, 0, 0, Math.PI * 2)
         context.fill()
-      })
+      }
 
-      context.fillStyle = '#f3b3d8'
-      ;[[0, 300, 520, 150], [900, 280, 640, 170], [1900, 310, 500, 140], [2700, 270, 700, 180]].forEach(([x, y, w, h]) => {
+      context.fillStyle = level.hill
+      for (let x = 0; x < level.end; x += 640) {
         context.beginPath()
-        context.ellipse(x - camera * 0.55 + w / 2, y + h, w / 2, h / 2, 0, Math.PI, 0)
+        context.ellipse(x - camera * 0.55 + 280, 450, 300, 150, 0, Math.PI, 0)
         context.fill()
-      })
+      }
 
-      PLATFORMS.forEach((platform) => {
+      level.platforms.forEach((platform) => {
         const x = platform.x - camera
-        context.fillStyle = platform.oneWay ? '#ff4d8d' : '#5b463c'
+        context.fillStyle = platform.oneWay ? level.brick : level.dirt
         context.fillRect(x, platform.y, platform.w, platform.h)
-        context.fillStyle = platform.oneWay ? '#ffd0e2' : '#7dba6a'
+        context.fillStyle = platform.oneWay ? level.brickTop : level.grass
         context.fillRect(x, platform.y, platform.w, platform.oneWay ? 8 : 16)
       })
 
@@ -298,12 +464,12 @@ export function Jogo() {
       })
 
       context.fillStyle = '#17151f'
-      context.fillRect(FLAG - camera, GROUND - 150, 8, 150)
-      context.fillStyle = '#ff4d8d'
+      context.fillRect(level.flagX - camera, GROUND - 150, 8, 150)
+      context.fillStyle = level.flag
       context.beginPath()
-      context.moveTo(FLAG - camera + 8, GROUND - 146)
-      context.lineTo(FLAG - camera + 58, GROUND - 124)
-      context.lineTo(FLAG - camera + 8, GROUND - 102)
+      context.moveTo(level.flagX - camera + 8, GROUND - 146)
+      context.lineTo(level.flagX - camera + 58, GROUND - 124)
+      context.lineTo(level.flagX - camera + 8, GROUND - 102)
       context.fill()
 
       const current = pose()
@@ -326,13 +492,13 @@ export function Jogo() {
         context.restore()
       }
 
-      if (won) {
+      if (won || banner > 0) {
         context.fillStyle = 'rgba(23, 21, 31, .45)'
         context.fillRect(0, 0, VIEW_W, VIEW_H)
         context.fillStyle = '#fff'
         context.font = '700 42px Outfit, sans-serif'
         context.textAlign = 'center'
-        context.fillText('Bandeira!', VIEW_W / 2, VIEW_H / 2)
+        context.fillText(won ? 'Três fases!' : level.name, VIEW_W / 2, VIEW_H / 2)
       }
     }
 
@@ -411,8 +577,9 @@ export function Jogo() {
     <main className="jogo">
       <p className="eyebrow">JOGO</p>
       <h1>JUNA Run</h1>
-      <p className="jogo-lead">Corre, pula e rasteira até a bandeira. As moedas são as lentes.</p>
+      <p className="jogo-lead">Três fases. A bandeira abre o cenário seguinte. As moedas são as lentes.</p>
       <div className="jogo-hud">
+        <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
         <span>Lentes {hud.coins}/{hud.total}</span>
         <span>Vidas {hud.lives}</span>
         <span>{hud.status}</span>
