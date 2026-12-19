@@ -32,7 +32,7 @@ export const wardrobePieces = [
 
   { id: 'top-01', slot: 'top', name: 'Blusa rose JUNA', detail: 'Blusa', price: 79, image: assetImg('blouse', 'Blusa rosé com gola V e JUNA-1.png') },
   { id: 'top-02', slot: 'top', name: 'Blusa margarida', detail: 'Blusa', price: 82, image: assetImg('blouse', 'Blusa amarela com margarida bordada-2.png') },
-  { id: 'top-03', slot: 'top', name: 'Blusa lilas', detail: 'Blusa', price: 84, image: assetImg('blouse', 'Blusa lilás romântica com mangas bufantes-3.png') },
+  { id: 'top-03', slot: 'top', name: 'Blusa lilas', detail: 'Blusa', price: 84, image: assetImg('blouse', 'Blusa lilás ajustada com mangas bufantes.png') },
   { id: 'top-04', slot: 'top', name: 'Listrada navy', detail: 'Blusa', price: 79, image: assetImg('blouse', 'Camiseta listrada marfim e marinho-4.png') },
   { id: 'top-05', slot: 'top', name: 'Polo menta', detail: 'Blusa', price: 81, image: assetImg('blouse', 'Polo verde-menta com gola creme-5.png') },
 
@@ -207,9 +207,10 @@ export const AVATAR_BOTTOM_LAYOUT = {
 export const AVATAR_PIECE_LAYOUT = {
   'top-03': {
     cx: 0.5,
-    hemY: avatarStageY(0.452),
-    nudgeY: 0.02,
-    w: 0.54
+    shoulderY: avatarStageY(0.32),
+    shoulderBand: 0.1,
+    nudgeY: 0.03,
+    w: 0.55
   },
   'shorts-01': {
     cx: 0.5,
