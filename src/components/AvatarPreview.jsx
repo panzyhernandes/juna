@@ -80,7 +80,11 @@ function drawLayer(ctx, slot, pieceId, img, bounds) {
   const x = W * layout.cx - tw / 2
   let y
 
-  if (layout.hemY != null) {
+  if (layout.shoulderY != null) {
+    const band = layout.shoulderBand ?? 0
+    const bandY = bounds.top + (bounds.bottom - bounds.top) * band
+    y = H * layout.shoulderY - bandY * th
+  } else if (layout.hemY != null) {
     y = H * layout.hemY - bounds.bottom * th
   } else if (layout.waistY != null) {
     const band = layout.waistBand ?? 0

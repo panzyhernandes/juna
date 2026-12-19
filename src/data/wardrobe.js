@@ -157,6 +157,7 @@ export const AVATAR_DOLL_SCALE = 0.88
 /** Marco no corpo da boneca (0 = topo do PNG, 1 = pes). */
 export const AVATAR_DOLL_POINTS = {
   hairCenter: 0.158,
+  topShoulder: 0.26,
   topHem: 0.386,
   skirtWaist: 0.48,
   shortsWaist: 0.48,
@@ -171,7 +172,12 @@ export function avatarStageY(dollFraction) {
 export const AVATAR_LAYER_LAYOUT = {
   doll: { scale: AVATAR_DOLL_SCALE, anchor: 'bottom' },
   hair: { cx: 0.5, cy: avatarStageY(AVATAR_DOLL_POINTS.hairCenter), w: 0.53 },
-  top: { cx: 0.5, hemY: avatarStageY(AVATAR_DOLL_POINTS.topHem), w: 0.56 }
+  top: {
+    cx: 0.5,
+    shoulderY: avatarStageY(AVATAR_DOLL_POINTS.topShoulder),
+    shoulderBand: 0.27,
+    w: 0.62
+  }
 }
 
 /** Parte de baixo: ancora a cintura do recorte (nao a borda do PNG). */
@@ -198,6 +204,12 @@ export const AVATAR_BOTTOM_LAYOUT = {
 
 /** Layout fino para pecas com arte ja calibrada para a boneca. */
 export const AVATAR_PIECE_LAYOUT = {
+  'top-03': {
+    cx: 0.5,
+    shoulderY: avatarStageY(0.255),
+    shoulderBand: 0.25,
+    w: 0.6
+  },
   'shorts-01': {
     cx: 0.5,
     waistY: avatarStageY(AVATAR_DOLL_POINTS.shortsWaist),
