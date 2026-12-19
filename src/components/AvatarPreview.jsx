@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { AVATAR_LAYER_LAYOUT, AVATAR_STAGE, wardrobeById } from '../data/wardrobe'
+import { AVATAR_STAGE, avatarLayoutForPiece, wardrobeById } from '../data/wardrobe'
 
 const LAYER_ORDER = ['doll', 'bottom', 'top', 'hair']
 const cache = new Map()
@@ -17,8 +17,8 @@ function loadImage(url) {
   return pending
 }
 
-function drawLayer(ctx, slot, img) {
-  const layout = AVATAR_LAYER_LAYOUT[slot]
+function drawLayer(ctx, slot, pieceId, img) {
+  const layout = avatarLayoutForPiece(slot, pieceId)
   const { width: W, height: H } = AVATAR_STAGE
 
   if (layout?.fill) {
@@ -30,7 +30,8 @@ function drawLayer(ctx, slot, img) {
   const scale = tw / img.width
   const th = img.height * scale
   const x = W * layout.cx - tw / 2
-  const y = H * layout.cy - th / 2
+  const y =
+    layout.waistY != null ? H * layout.waistY : H * layout.cy - th / 2
   ctx.drawImage(img, x, y, tw, th)
 }
 
@@ -55,7 +56,7 @@ export function AvatarPreview({ outfit }) {
         try {
           const img = await loadImage(piece.image)
           if (cancelled) return
-          layers.push({ slot, img })
+          layers.push({ slot, pieceId: outfit[slot], img })
         } catch {
           /* ignora peca quebrada */
         }
@@ -63,7 +64,7 @@ export function AvatarPreview({ outfit }) {
 
       if (cancelled) return
       ctx.clearRect(0, 0, W, H)
-      layers.forEach(({ slot, img }) => drawLayer(ctx, slot, img))
+      layers.forEach(({ slot, pieceId, img }) => drawLayer(ctx, slot, pieceId, img))
     }
 
     paint()

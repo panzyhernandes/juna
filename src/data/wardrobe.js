@@ -154,6 +154,22 @@ export const AVATAR_STAGE = { width: 1024, height: 1536 }
 export const AVATAR_LAYER_LAYOUT = {
   doll: { fill: true },
   hair: { cx: 0.5, cy: 0.125, w: 0.44 },
-  top: { cx: 0.5, cy: 0.355, w: 0.49 },
-  bottom: { cx: 0.5, cy: 0.615, w: 0.47 }
+  top: { cx: 0.5, cy: 0.352, w: 0.49 }
+}
+
+/** Parte de baixo: ancora pelo cintura (waistY), nao pelo centro da imagem. */
+export const AVATAR_BOTTOM_LAYOUT = {
+  skirt: { cx: 0.5, waistY: 0.348, w: 0.44 },
+  shorts: { cx: 0.5, waistY: 0.352, w: 0.45 },
+  pants: { cx: 0.5, waistY: 0.338, w: 0.46 }
+}
+
+export function avatarLayoutForPiece(slot, pieceId) {
+  if (slot === 'bottom') {
+    if (pieceId?.startsWith('skirt-')) return AVATAR_BOTTOM_LAYOUT.skirt
+    if (pieceId?.startsWith('shorts-')) return AVATAR_BOTTOM_LAYOUT.shorts
+    if (pieceId?.startsWith('pants-')) return AVATAR_BOTTOM_LAYOUT.pants
+    return AVATAR_BOTTOM_LAYOUT.skirt
+  }
+  return AVATAR_LAYER_LAYOUT[slot]
 }
