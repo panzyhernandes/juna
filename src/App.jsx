@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
+import { MobileDock } from './components/MobileDock'
 import { Footer } from './components/Footer'
 import { CartDrawer } from './components/CartDrawer'
 import { Toast } from './components/Toast'
@@ -53,6 +54,7 @@ export function App() {
         <Route path="/game.html" element={<Navigate to={{ pathname: '/', hash: '#game' }} replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <MobileDock />
       <Footer />
       <CartDrawer />
       <Toast />

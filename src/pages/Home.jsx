@@ -2,8 +2,6 @@ import { collections } from '../data/catalog'
 import { Hero } from '../components/Hero'
 import { TryOn } from '../components/TryOn'
 import { Collection } from '../components/Collection'
-import { MobileDock } from '../components/MobileDock'
-
 export function Home() {
   return (
     <>
@@ -15,9 +13,11 @@ export function Home() {
           <h2>Uma loja.<br /><em>Quatro mundos.</em></h2>
           <p>Naruto, néon, Code Geass e Spy x Family. Cada linha guarda a íris de um anime. A tinta muda a cor da mecha, e o corte troca o desenho: franja, curto, liso ou cacheado.</p>
         </section>
-        {collections.map((collection) => (
-          <Collection key={collection.id} collection={collection} />
-        ))}
+        <section id="loja" aria-label="Loja">
+          {collections.map((collection) => (
+            <Collection key={collection.id} collection={collection} />
+          ))}
+        </section>
         <section className="care" id="cuidados">
           <div>
             <p className="eyebrow">ANTES DE USAR</p>
@@ -26,7 +26,6 @@ export function Home() {
           <p>Antes de usar lentes de contato, consulte um oftalmologista. A adaptação, a prescrição e as orientações de higiene são essenciais para a saúde dos seus olhos.</p>
         </section>
       </main>
-      <MobileDock />
     </>
   )
 }

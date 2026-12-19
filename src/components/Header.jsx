@@ -2,29 +2,25 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../cart/CartContext'
 
-const links = [
-  { hash: 'colecao', label: 'Naruto' },
-  { hash: 'cyber', label: 'Cyberpunk' },
-  { hash: 'geass', label: 'Geass' },
-  { hash: 'spy', label: 'Spy Family' },
-  { hash: 'cabelo', label: 'Cabelos' },
-  { hash: 'cortes', label: 'Cortes' },
-  { hash: 'game', label: 'Provador' },
-  { hash: 'sobre', label: 'O estúdio' },
-  { hash: 'cuidados', label: 'Cuidados' }
-]
-
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { count, saldo, user, openCart } = useCart()
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   function closeMenu() {
     setMenuOpen(false)
   }
 
-  function sectionHref(hash) {
-    return pathname === '/' ? `#${hash}` : `/#${hash}`
+  function storeHref() {
+    return pathname === '/' ? '#loja' : '/#loja'
+  }
+
+  function navClass(target) {
+    if (target === 'home') return pathname === '/' && !hash ? 'is-current' : undefined
+    if (target === 'store') return pathname === '/' && hash === '#loja' ? 'is-current' : undefined
+    if (target === 'perfil') return (pathname === '/perfil' || pathname === '/conta') ? 'is-current' : undefined
+    if (target === 'games') return pathname === '/jogar' ? 'is-current' : undefined
+    return undefined
   }
 
   return (
@@ -40,12 +36,10 @@ export function Header() {
         {menuOpen ? 'Fechar' : 'Menu'}
       </button>
       <nav id="siteNav" className={menuOpen ? 'is-open' : undefined}>
-        {links.map((link) => (
-          <a key={link.hash} href={sectionHref(link.hash)} onClick={closeMenu}>{link.label}</a>
-        ))}
-        <Link to="/jogar" onClick={closeMenu}>Jogar</Link>
-        <Link to="/colaboradoras" onClick={closeMenu}>Colaboradoras</Link>
-        {user ? <Link to="/perfil" onClick={closeMenu}>Perfil</Link> : null}
+        <Link to="/" className={navClass('home')} onClick={closeMenu}>Home</Link>
+        <a href={storeHref()} className={navClass('store')} onClick={closeMenu}>Store</a>
+        <Link to={user ? '/perfil' : '/conta'} className={navClass('perfil')} onClick={closeMenu}>Perfil</Link>
+        <Link to="/jogar" className={navClass('games')} onClick={closeMenu}>Games</Link>
       </nav>
       <div className="topbar-actions">
         <Link className="saldo" to={user ? '/perfil' : '/conta'} onClick={closeMenu} aria-label={user ? `Saldo de ${saldo} moedas` : 'Entrar na conta'}>

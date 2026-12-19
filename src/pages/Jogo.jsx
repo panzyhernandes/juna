@@ -944,9 +944,15 @@ export function Jogo() {
 
   return (
     <main className="jogo">
-      <p className="eyebrow">JOGO</p>
-      <h1>JUNA Run</h1>
-      <p className="jogo-lead">Seis fases. Cada fase tem 60 segundos. Cada moeda entra no saldo. Nas três últimas, toque para bater a asa: a JUNA avança e cai se você parar. Se as 3 vidas acabarem, você pode pagar 10 moedas para continuar ou voltar ao início.</p>
+      <header className="jogo-intro">
+        <p className="eyebrow">JOGO</p>
+        <h1>JUNA Run</h1>
+        <details className="jogo-rules">
+          <summary>Como jogar</summary>
+          <p>60 segundos por fase. Nas três últimas, toque em Pular para bater a asa. Sem vidas: 10 moedas para continuar ou volte ao início.</p>
+        </details>
+        <p className="jogo-lead jogo-lead--desktop">Seis fases. Cada fase tem 60 segundos. Cada moeda entra no saldo. Nas três últimas, toque para bater a asa: a JUNA avança e cai se você parar. Se as 3 vidas acabarem, você pode pagar 10 moedas para continuar ou voltar ao início.</p>
+      </header>
       <div className="jogo-hud">
         <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
         <span>Moedas {hud.coins}/{hud.total}</span>
@@ -956,15 +962,17 @@ export function Jogo() {
         {hud.continueWait ? <button type="button" onClick={() => { giveUpContinue.current = true }}>Voltar ao início</button> : null}
         {hud.waiting && !hud.continueWait ? <button type="button" onClick={() => { retry.current = true }}>Tentar de novo</button> : null}
       </div>
-      <canvas
-        ref={canvasRef}
-        className="jogo-screen"
-        aria-label="Fases da JUNA. No chão, corre até a bandeira. No céu, toque para bater a asa."
-        onPointerDown={() => hold('jump', true)}
-        onPointerUp={() => hold('jump', false)}
-        onPointerLeave={() => hold('jump', false)}
-      />
-      <div className="jogo-pad">
+      <div className="jogo-stage">
+        <canvas
+          ref={canvasRef}
+          className="jogo-screen"
+          aria-label="Fases da JUNA. No chão, corre até a bandeira. No céu, toque para bater a asa."
+          onPointerDown={() => hold('jump', true)}
+          onPointerUp={() => hold('jump', false)}
+          onPointerLeave={() => hold('jump', false)}
+        />
+      </div>
+      <div className="jogo-pad" aria-label="Controles do jogo">
         <button type="button" aria-label="Esquerda" onPointerDown={() => hold('left', true)} onPointerUp={() => hold('left', false)} onPointerLeave={() => hold('left', false)}>←</button>
         <button type="button" aria-label="Direita" onPointerDown={() => hold('right', true)} onPointerUp={() => hold('right', false)} onPointerLeave={() => hold('right', false)}>→</button>
         <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
