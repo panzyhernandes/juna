@@ -42,7 +42,7 @@ export const wardrobePieces = [
   { id: 'pants-04', slot: 'bottom', name: 'Cargo verde', detail: 'Calca', price: 90, image: assetImg('pants', 'Calça cargo verde-sálvia-4.png') },
   { id: 'pants-05', slot: 'bottom', name: 'Pantalona rose', detail: 'Calca', price: 92, image: assetImg('pants', 'Calça pantalona rosa queimado com fivela prateada-5.png') },
 
-  { id: 'shorts-01', slot: 'bottom', name: 'Shorts jeans', detail: 'Shorts', price: 74, image: assetImg('shorts', 'Shorts jeans azuis com barras dobradas-1.png') },
+  { id: 'shorts-01', slot: 'bottom', name: 'Shorts jeans indigo', detail: 'Shorts', price: 74, image: assetImg('shorts', 'Shorts jeans índigo ajustados para boneca.png') },
   { id: 'shorts-02', slot: 'bottom', name: 'Shorts rose', detail: 'Shorts', price: 76, image: assetImg('shorts', 'Shorts rosa empoeirado com cinto-2.png') },
   { id: 'shorts-03', slot: 'bottom', name: 'Shorts margarida', detail: 'Shorts', price: 78, image: assetImg('shorts', 'Shorts de linho amarelo com margarida-3.png') },
   { id: 'shorts-04', slot: 'bottom', name: 'Shorts cargo', detail: 'Shorts', price: 80, image: assetImg('shorts', 'Shorts cargo verde-sálvia-4.png') },
@@ -196,7 +196,20 @@ export const AVATAR_BOTTOM_LAYOUT = {
   }
 }
 
+/** Layout fino para pecas com arte ja calibrada para a boneca. */
+export const AVATAR_PIECE_LAYOUT = {
+  'shorts-01': {
+    cx: 0.5,
+    waistY: avatarStageY(AVATAR_DOLL_POINTS.shortsWaist),
+    waistBand: 0.08,
+    w: 0.52
+  }
+}
+
 export function avatarLayoutForPiece(slot, pieceId) {
+  if (pieceId && AVATAR_PIECE_LAYOUT[pieceId]) {
+    return AVATAR_PIECE_LAYOUT[pieceId]
+  }
   if (slot === 'bottom') {
     if (pieceId?.startsWith('skirt-')) return AVATAR_BOTTOM_LAYOUT.skirt
     if (pieceId?.startsWith('shorts-')) return AVATAR_BOTTOM_LAYOUT.shorts
