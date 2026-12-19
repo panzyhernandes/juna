@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { api } from '../api'
-import { cutById, formatCoins, hairById, lensById } from '../data/catalog'
+import { cutById, formatCoins, hairById, lensById, wardrobeById } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
+import { AvatarBuilder } from '../components/AvatarBuilder'
 import { HairSwatch } from '../components/HairSwatch'
 import { LensGraphic } from '../components/LensGraphic'
 
@@ -80,9 +81,25 @@ export function Perfil() {
     setDraftAvatar(user.avatar || '')
   }, [user])
 
+  const collection = useMemo(() => ownedItems(purchases), [purchases])
+  const ownedIds = useMemo(
+    () => new Set(collection.map((item) => item.product_id)),
+    [collection]
+  )
+
   if (!user) return <Navigate to="/conta" replace />
 
-  const collection = ownedItems(purchases)
+  async function saveAvatarOutfit(outfit) {
+    setBusy(true)
+    setError('')
+    try {
+      await refreshUser({ avatar_outfit: outfit })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function saveProfile(event) {
     event.preventDefault()
@@ -267,6 +284,7 @@ export function Perfil() {
 
       <div className="perfil-tabs" role="tablist" aria-label="Seções do perfil">
         <button type="button" role="tab" aria-selected={tab === 'posts'} className={tab === 'posts' ? 'is-active' : ''} onClick={() => setTab('posts')}>Publicações</button>
+        <button type="button" role="tab" aria-selected={tab === 'avatar'} className={tab === 'avatar' ? 'is-active' : ''} onClick={() => setTab('avatar')}>Avatar</button>
         <button type="button" role="tab" aria-selected={tab === 'colecao'} className={tab === 'colecao' ? 'is-active' : ''} onClick={() => setTab('colecao')}>Coleção</button>
         <button type="button" role="tab" aria-selected={tab === 'compras'} className={tab === 'compras' ? 'is-active' : ''} onClick={() => setTab('compras')}>Compras</button>
       </div>
@@ -311,6 +329,17 @@ export function Perfil() {
         </section>
       ) : null}
 
+      {tab === 'avatar' ? (
+        <section className="perfil-panel">
+          <AvatarBuilder
+            ownedIds={ownedIds}
+            savedOutfit={user.avatar_outfit}
+            busy={busy}
+            onSave={saveAvatarOutfit}
+          />
+        </section>
+      ) : null}
+
       {tab === 'colecao' ? (
         <section className="perfil-panel">
           {purchases === null ? (
@@ -320,13 +349,14 @@ export function Perfil() {
           ) : (
             <div className="owned">
               {collection.map((item) => {
+                const piece = wardrobeById(item.product_id)
                 const lens = lensById(item.product_id)
                 const hair = hairById(item.product_id)
                 const cut = cutById(item.product_id)
                 return (
                   <article key={item.product_id}>
                     <div className="owned-visual">
-                      {lens ? <LensGraphic lens={lens} /> : <HairSwatch hair={hair} cut={cut} />}
+                      {piece ? <img className="owned-piece" src={piece.image} alt="" /> : lens ? <LensGraphic lens={lens} /> : <HairSwatch hair={hair} cut={cut} />}
                     </div>
                     <strong>{item.name}</strong>
                   </article>

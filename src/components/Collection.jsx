@@ -1,4 +1,4 @@
-import { coinPrice, cutById, formatCoins, formatPrice, hairById, lensById } from '../data/catalog'
+import { coinPrice, cutById, formatCoins, formatPrice, hairById, lensById, wardrobeById } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
 import { HairSwatch } from './HairSwatch'
 import { LensGraphic } from './LensGraphic'
@@ -16,13 +16,17 @@ export function Collection({ collection }) {
         <span className="muted">{collection.count}</span>
       </div>
       <div className="products">
-        {collection.products.map((product) => (
+        {collection.products.map((product) => {
+          const piece = wardrobeById(product.id)
+          return (
           <article className={`product-card${collection.theme ? ` ${collection.theme}-card` : ''}`} key={product.id}>
             <div className={`product-visual ${product.visual}`}>
               {product.tag ? <span className="product-tag">{product.tag}</span> : null}
-              {collection.theme === 'hair' || collection.theme === 'cut'
-                ? <HairSwatch hair={hairById(product.id)} cut={cutById(product.id)} />
-                : <LensGraphic lens={lensById(product.id)} />}
+              {piece
+                ? <img className="wardrobe-thumb" src={piece.image} alt="" />
+                : collection.theme === 'hair' || collection.theme === 'cut'
+                  ? <HairSwatch hair={hairById(product.id)} cut={cutById(product.id)} />
+                  : <LensGraphic lens={lensById(product.id)} />}
             </div>
             <div className="product-info">
               <div>
@@ -35,7 +39,8 @@ export function Collection({ collection }) {
               Adicionar à sacola <span>＋</span>
             </button>
           </article>
-        ))}
+          )
+        })}
       </div>
       <p className="disclaimer">{collection.disclaimer}</p>
     </section>

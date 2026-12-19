@@ -1,3 +1,7 @@
+import { wardrobeCollections, wardrobeById, wardrobePieces } from './wardrobe'
+
+export { wardrobeById, wardrobePieces }
+
 export const cuts = [
   {
     id: 'ondulado',
@@ -158,7 +162,8 @@ export const collections = [
       { id: 'liso', name: 'JUNA Liso', detail: 'Liso • A mecha reta', price: 89.9, visual: 'lock' },
       { id: 'cacheado', name: 'JUNA Cacheado', detail: 'Cachos • O cabelo todo enrolado', price: 99.9, visual: 'lock' }
     ]
-  }
+  },
+  ...wardrobeCollections
 ]
 
 export const colaboradoras = [
@@ -192,7 +197,7 @@ export function cutById(id) {
 }
 
 export function productById(id) {
-  return products.find((product) => product.id === id)
+  return products.find((product) => product.id === id) || wardrobeById(id)
 }
 
 export function formatPrice(value) {
