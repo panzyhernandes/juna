@@ -158,9 +158,9 @@ export const AVATAR_DOLL_SCALE = 0.88
 export const AVATAR_DOLL_POINTS = {
   hairCenter: 0.158,
   topHem: 0.386,
-  skirtWaist: 0.418,
-  shortsWaist: 0.41,
-  pantsWaist: 0.398
+  skirtWaist: 0.48,
+  shortsWaist: 0.44,
+  pantsWaist: 0.42
 }
 
 export function avatarStageY(dollFraction) {
@@ -176,9 +176,24 @@ export const AVATAR_LAYER_LAYOUT = {
 
 /** Parte de baixo: ancora a cintura do recorte (nao a borda do PNG). */
 export const AVATAR_BOTTOM_LAYOUT = {
-  skirt: { cx: 0.5, waistY: avatarStageY(AVATAR_DOLL_POINTS.skirtWaist), w: 0.53 },
-  shorts: { cx: 0.5, waistY: avatarStageY(AVATAR_DOLL_POINTS.shortsWaist), w: 0.54 },
-  pants: { cx: 0.5, waistY: avatarStageY(AVATAR_DOLL_POINTS.pantsWaist), w: 0.55 }
+  skirt: {
+    cx: 0.5,
+    waistY: avatarStageY(AVATAR_DOLL_POINTS.skirtWaist),
+    waistBand: 0.22,
+    w: 0.41
+  },
+  shorts: {
+    cx: 0.5,
+    waistY: avatarStageY(AVATAR_DOLL_POINTS.shortsWaist),
+    waistBand: 0.14,
+    w: 0.47
+  },
+  pants: {
+    cx: 0.5,
+    waistY: avatarStageY(AVATAR_DOLL_POINTS.pantsWaist),
+    waistBand: 0.1,
+    w: 0.48
+  }
 }
 
 export function avatarLayoutForPiece(slot, pieceId) {
