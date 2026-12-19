@@ -10,6 +10,7 @@ import { Jogo } from './pages/Jogo'
 import { Colaboradoras } from './pages/Colaboradoras'
 import { Conta } from './pages/Conta'
 import { Perfil } from './pages/Perfil'
+import { DevAvatar } from './pages/DevAvatar'
 
 function ScrollToHash() {
   const { pathname, hash } = useLocation()
@@ -34,7 +35,8 @@ export function App() {
       '/jogar': 'JUNA | Jogar',
       '/colaboradoras': 'JUNA | Colaboradoras',
       '/conta': 'JUNA | Conta',
-      '/perfil': 'JUNA | Perfil'
+      '/perfil': 'JUNA | Perfil',
+      '/dev/avatar': 'JUNA | Dev avatar'
     }
     document.title = titles[pathname] ?? 'JUNA | Lentes de anime'
   }, [pathname])
@@ -49,6 +51,7 @@ export function App() {
         <Route path="/colaboradoras" element={<Colaboradoras />} />
         <Route path="/conta" element={<Conta />} />
         <Route path="/perfil" element={<Perfil />} />
+        {import.meta.env.DEV ? <Route path="/dev/avatar" element={<DevAvatar />} /> : null}
         <Route path="/pages/perfil/colaboradoras" element={<Navigate to="/colaboradoras" replace />} />
         <Route path="/pages/perfil/colaboradoras.html" element={<Navigate to="/colaboradoras" replace />} />
         <Route path="/game.html" element={<Navigate to={{ pathname: '/', hash: '#game' }} replace />} />

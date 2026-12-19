@@ -56,45 +56,50 @@ function loadImage(url) {
   return pending
 }
 
-function drawLayer(ctx, slot, pieceId, img, bounds) {
-  const layout = avatarLayoutForPiece(slot, pieceId)
+function layerPlacement(layout, img, bounds) {
   const { width: W, height: H } = AVATAR_STAGE
 
   if (layout?.scale != null && layout.anchor === 'bottom') {
-    const tw = W * layout.scale
-    const th = img.naturalHeight * (tw / img.naturalWidth)
-    const x = (W - tw) / 2
-    const y = H - th
-    ctx.drawImage(img, x, y, tw, th)
-    return
+    const w = W * layout.scale
+    const h = img.naturalHeight * (w / img.naturalWidth)
+    return { x: (W - w) / 2, y: H - h, w, h }
   }
 
   if (layout?.fill) {
-    ctx.drawImage(img, 0, 0, W, H)
-    return
+    return { x: 0, y: 0, w: W, h: H }
   }
 
-  const tw = W * layout.w
-  const scale = tw / img.naturalWidth
-  const th = img.naturalHeight * scale
-  const x = W * layout.cx - tw / 2
+  const w = W * layout.w
+  const scale = w / img.naturalWidth
+  const h = img.naturalHeight * scale
+  const x = W * layout.cx - w / 2
   let y
 
   if (layout.shoulderY != null) {
     const band = layout.shoulderBand ?? 0
     const bandY = bounds.top + (bounds.bottom - bounds.top) * band
-    y = H * layout.shoulderY - bandY * th
+    y = H * layout.shoulderY - bandY * h
+    if (layout.hemY != null) {
+      const hemBottom = y + bounds.bottom * h
+      y += H * layout.hemY - hemBottom
+    }
   } else if (layout.hemY != null) {
-    y = H * layout.hemY - bounds.bottom * th
+    y = H * layout.hemY - bounds.bottom * h
   } else if (layout.waistY != null) {
     const band = layout.waistBand ?? 0
     const bandY = bounds.top + (bounds.bottom - bounds.top) * band
-    y = H * layout.waistY - bandY * th
+    y = H * layout.waistY - bandY * h
   } else {
-    y = H * layout.cy - th / 2
+    y = H * layout.cy - h / 2
   }
 
-  ctx.drawImage(img, x, y, tw, th)
+  return { x, y, w, h }
+}
+
+function drawLayer(ctx, slot, pieceId, img, bounds) {
+  const layout = avatarLayoutForPiece(slot, pieceId)
+  const { x, y, w, h } = layerPlacement(layout, img, bounds)
+  ctx.drawImage(img, x, y, w, h)
 }
 
 export function AvatarPreview({ outfit }) {

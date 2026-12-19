@@ -157,8 +157,8 @@ export const AVATAR_DOLL_SCALE = 0.88
 /** Marco no corpo da boneca (0 = topo do PNG, 1 = pes). */
 export const AVATAR_DOLL_POINTS = {
   hairCenter: 0.158,
-  topShoulder: 0.26,
-  topHem: 0.386,
+  topShoulder: 0.292,
+  topHem: 0.405,
   skirtWaist: 0.48,
   shortsWaist: 0.48,
   pantsWaist: 0.44
@@ -175,8 +175,9 @@ export const AVATAR_LAYER_LAYOUT = {
   top: {
     cx: 0.5,
     shoulderY: avatarStageY(AVATAR_DOLL_POINTS.topShoulder),
-    shoulderBand: 0.27,
-    w: 0.62
+    shoulderBand: 0.08,
+    hemY: avatarStageY(AVATAR_DOLL_POINTS.topHem),
+    w: 0.55
   }
 }
 
@@ -206,9 +207,10 @@ export const AVATAR_BOTTOM_LAYOUT = {
 export const AVATAR_PIECE_LAYOUT = {
   'top-03': {
     cx: 0.5,
-    shoulderY: avatarStageY(0.255),
-    shoulderBand: 0.25,
-    w: 0.6
+    shoulderY: avatarStageY(0.294),
+    shoulderBand: 0.07,
+    hemY: avatarStageY(0.405),
+    w: 0.54
   },
   'shorts-01': {
     cx: 0.5,
