@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AVATAR_SLOT_LABELS, AVATAR_SLOTS, wardrobeById, wardrobePieces } from '../data/wardrobe'
-
-const LAYER_ORDER = ['doll', 'bottom', 'top', 'hair']
+import { AVATAR_SLOT_LABELS, AVATAR_SLOTS, wardrobePieces } from '../data/wardrobe'
+import { AvatarPreview } from './AvatarPreview'
 
 function emptyOutfit() {
   return { doll: '', hair: '', top: '', bottom: '' }
@@ -46,18 +45,7 @@ export function AvatarBuilder({ ownedIds, savedOutfit, onSave, busy }) {
   return (
     <div className="avatar-builder">
       <div className="avatar-stage" aria-label="Previa do avatar">
-        {LAYER_ORDER.map((slot) => {
-          const piece = wardrobeById(outfit[slot])
-          if (!piece) return null
-          return (
-            <img
-              key={slot}
-              className={`avatar-layer avatar-layer--${slot}`}
-              src={piece.image}
-              alt=""
-            />
-          )
-        })}
+        <AvatarPreview outfit={outfit} />
         {!outfit.doll ? <p className="avatar-empty">Escolha uma boneca</p> : null}
       </div>
 

@@ -143,3 +143,17 @@ export const AVATAR_SLOT_LABELS = {
   top: 'Blusa',
   bottom: 'Parte de baixo'
 }
+
+/** Canvas de referencia da boneca (mesma proporcao dos PNG em boneca/). */
+export const AVATAR_STAGE = { width: 1024, height: 1536 }
+
+/**
+ * Posicao das pecas soltas (cabelo/roupa) sobre a boneca.
+ * cx/cy: centro relativo ao palco; w: largura relativa ao palco.
+ */
+export const AVATAR_LAYER_LAYOUT = {
+  doll: { fill: true },
+  hair: { cx: 0.5, cy: 0.125, w: 0.44 },
+  top: { cx: 0.5, cy: 0.355, w: 0.49 },
+  bottom: { cx: 0.5, cy: 0.615, w: 0.47 }
+}
