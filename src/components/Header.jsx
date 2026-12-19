@@ -45,10 +45,10 @@ export function Header() {
         ))}
         <Link to="/jogar" onClick={closeMenu}>Jogar</Link>
         <Link to="/colaboradoras" onClick={closeMenu}>Colaboradoras</Link>
-        {user ? <Link to="/conta" onClick={closeMenu}>{user.name.split(' ')[0]}</Link> : null}
+        {user ? <Link to="/perfil" onClick={closeMenu}>Perfil</Link> : null}
       </nav>
       <div className="topbar-actions">
-        <Link className="saldo" to="/conta" onClick={closeMenu} aria-label={user ? `Saldo de ${saldo} moedas` : 'Entrar na conta'}>
+        <Link className="saldo" to={user ? '/perfil' : '/conta'} onClick={closeMenu} aria-label={user ? `Saldo de ${saldo} moedas` : 'Entrar na conta'}>
           {user ? `${saldo} moedas` : 'Entrar'}
         </Link>
         <button className="cart-button" type="button" aria-label="Abrir sacola" onClick={() => { closeMenu(); openCart(); }}>

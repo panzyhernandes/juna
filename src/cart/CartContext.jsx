@@ -76,6 +76,15 @@ export function CartProvider({ children }) {
     return rows
   }, [])
 
+  const refreshUser = useCallback(async (patch) => {
+    const data = patch
+      ? await api('/profile', { method: 'PATCH', body: patch })
+      : await api('/me')
+    setUser(data)
+    setSaldo(data.coins)
+    return data
+  }, [])
+
   const value = useMemo(() => ({
     items: detailed,
     count,
@@ -160,6 +169,7 @@ export function CartProvider({ children }) {
       setToast('Você saiu da conta.')
     },
     loadPurchases,
+    refreshUser,
     earn(amount = 1) {
       const gain = Math.floor(amount)
       if (gain < 1) return false
@@ -221,7 +231,7 @@ export function CartProvider({ children }) {
         setToast(error.message)
       }
     }
-  }), [detailed, count, total, saldo, coinsDue, user, purchases, open, summary, toast, items, loadPurchases])
+  }), [detailed, count, total, saldo, coinsDue, user, purchases, open, summary, toast, items, loadPurchases, refreshUser])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

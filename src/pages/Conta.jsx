@@ -1,25 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { api } from '../api'
-import { cutById, formatCoins, hairById, lensById } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
-import { HairSwatch } from '../components/HairSwatch'
-import { LensGraphic } from '../components/LensGraphic'
-
-function ownedItems(purchases) {
-  const seen = new Set()
-  const items = []
-  ;(purchases || []).forEach((purchase) => {
-    purchase.items.forEach((item) => {
-      if (seen.has(item.product_id)) return
-      seen.add(item.product_id)
-      items.push(item)
-    })
-  })
-  return items
-}
 
 export function Conta() {
-  const { user, saldo, purchases, login, loginWithGoogle, register, logout, loadPurchases } = useCart()
+  const { user, login, loginWithGoogle, register } = useCart()
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -37,13 +22,8 @@ export function Conta() {
   const googleEnter = useRef(null)
 
   useEffect(() => {
-    if (!user) {
-      setMode('login')
-      return undefined
-    }
-    loadPurchases().catch(() => setError('Não deu para carregar as compras.'))
-    return undefined
-  }, [user, loadPurchases])
+    if (!user) setMode('login')
+  }, [user])
 
   useEffect(() => {
     api('/auth/captcha').then((data) => setSiteKey(data.siteKey || '')).catch(() => setSiteKey(''))
@@ -174,66 +154,13 @@ export function Conta() {
     }
   }
 
-  if (user) {
-    return (
-      <main className="conta">
-        <p className="eyebrow">CONTA</p>
-        <h1>{user.name}</h1>
-        <p className="conta-lead">{user.email}</p>
-        <p className="conta-saldo">Saldo <strong>{formatCoins(saldo)}</strong></p>
-        <button className="ghost-button" type="button" onClick={logout}>Sair</button>
-        <h2>Minha coleção</h2>
-        {purchases === null ? (
-          <p className="conta-lead">Carregando a coleção.</p>
-        ) : ownedItems(purchases).length === 0 ? (
-          <p className="conta-lead">Nenhuma lente ainda. As compras da sacola entram aqui.</p>
-        ) : (
-          <div className="owned">
-            {ownedItems(purchases).map((item) => {
-              const lens = lensById(item.product_id)
-              const hair = hairById(item.product_id)
-              const cut = cutById(item.product_id)
-              return (
-                <article key={item.product_id}>
-                  <div className="owned-visual">
-                    {lens ? <LensGraphic lens={lens} /> : <HairSwatch hair={hair} cut={cut} />}
-                  </div>
-                  <strong>{item.name}</strong>
-                </article>
-              )
-            })}
-          </div>
-        )}
-        <h2>Compras</h2>
-        {purchases === null ? (
-          <p className="conta-lead">Carregando as compras.</p>
-        ) : purchases.length === 0 ? (
-          <p className="conta-lead">Nenhuma compra ainda. As moedas do jogo pagam a sacola.</p>
-        ) : purchases.map((purchase) => (
-          <article className="purchase" key={purchase.id}>
-            <div>
-              <strong>{formatCoins(purchase.total_coins)}</strong>
-              <time dateTime={purchase.created_at}>
-                {new Date(purchase.created_at).toLocaleString('pt-BR')}
-              </time>
-            </div>
-            <ul>
-              {purchase.items.map((item) => (
-                <li key={`${purchase.id}-${item.product_id}`}>{item.qty} × {item.name}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
-        {error ? <p className="conta-error">{error}</p> : null}
-      </main>
-    )
-  }
+  if (user) return <Navigate to="/perfil" replace />
 
   return (
     <main className="conta">
       <p className="eyebrow">CONTA</p>
       <h1>{mode === 'login' ? 'Entrar' : 'Criar conta'}</h1>
-      <p className="conta-lead">O saldo e as compras ficam nesta conta. Os preços continuam fictícios.</p>
+      <p className="conta-lead">O saldo, a coleção e o perfil ficam nesta conta. Os preços continuam fictícios.</p>
       {googleClientId ? (
         <div className="conta-google">
           <div className="conta-google-button" ref={googleBox} />
