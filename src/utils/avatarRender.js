@@ -88,6 +88,10 @@ export function layerPlacement(layout, img, bounds) {
     const band = layout.waistBand ?? 0
     const bandY = bounds.top + (bounds.bottom - bounds.top) * band
     y = H * layout.waistY - bandY * h
+  } else if (layout.eyeLineY != null) {
+    const band = layout.eyeBand ?? 0.5
+    const bandY = bounds.top + (bounds.bottom - bounds.top) * band
+    y = H * layout.eyeLineY - bandY * h
   } else {
     y = H * layout.cy - h / 2
   }
