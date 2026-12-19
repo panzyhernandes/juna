@@ -68,10 +68,13 @@ export function layerPlacement(layout, img, bounds) {
     return { x: 0, y: 0, w: W, h: H }
   }
 
-  const w = W * layout.w
+  const visibleWidth = bounds.right - bounds.left
+  const useVisibleWidth = layout.visibleW != null && visibleWidth > 0
+  const w = W * (useVisibleWidth ? layout.visibleW / visibleWidth : (layout.w ?? layout.visibleW))
   const scale = w / img.naturalWidth
   const h = img.naturalHeight * scale
-  const x = W * layout.cx - w / 2
+  const centerX = useVisibleWidth ? (bounds.left + bounds.right) / 2 : 0.5
+  const x = W * layout.cx - w * centerX
   let y
 
   if (layout.shoulderY != null) {

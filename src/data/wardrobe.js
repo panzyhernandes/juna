@@ -175,7 +175,7 @@ export const AVATAR_DOLL_SCALE = 0.88
 export const AVATAR_DOLL_POINTS = {
   hairCenter: 0.158,
   /** Linha dos olhos no PNG da boneca (abaixo do topo da cabeca). */
-  eyesLine: 0.168,
+  eyesLine: 0.181,
   topShoulder: 0.31,
   topHem: 0.448,
   skirtWaist: 0.48,
@@ -194,7 +194,8 @@ export const AVATAR_LAYER_LAYOUT = {
     cx: 0.5,
     eyeLineY: avatarStageY(AVATAR_DOLL_POINTS.eyesLine),
     eyeBand: 0.48,
-    w: 0.33
+    // Largura da arte visível, sem contar a margem transparente dos PNGs.
+    visibleW: 0.157
   },
   hair: { cx: 0.5, cy: avatarStageY(AVATAR_DOLL_POINTS.hairCenter), w: 0.53 },
   top: {
