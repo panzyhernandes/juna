@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../cart/CartContext'
+import { CHALLENGE_LEVELS, GROUND, ground, platform as step } from '../game/challengeLevels'
+import { drawChallengeObstacle, drawChallengeScenery } from '../game/challengeScenery'
 import { createGameAudio, readSoundPreference, saveSoundPreference } from '../utils/gameAudio'
 
 const SHEET = '/assets/sprites/sprite%20doze%20poses.png'
@@ -17,15 +19,6 @@ const LAND = { col: 3, row: 1, anchor: 322 }
 
 const VIEW_W = 960
 const VIEW_H = 540
-const GROUND = 418
-
-function ground(x, w) {
-  return { x, y: GROUND, w, h: 160 }
-}
-
-function step(x, y, w = 160) {
-  return { x, y, w, h: 22, oneWay: true }
-}
 
 function flightCoins(count, start, gap, base, amp, freq) {
   return Array.from({ length: count }, (_, index) => {
@@ -139,7 +132,7 @@ const LEVELS = [
   },
   {
     name: 'O pôr do sol',
-    blurb: 'Fase 3, o pôr do sol. Última bandeira.',
+    blurb: 'Fase 3. Cruze o pôr do sol até a bandeira.',
     sky: ['#4a1d3a', '#ff9a6a'],
     hill: '#8a3058',
     cloud: 'rgba(255, 214, 160, .45)',
@@ -230,7 +223,7 @@ const LEVELS = [
   {
     name: 'O vento',
     fly: true,
-    blurb: 'Fase 6, o pôr do sol. Última voada, um pouco mais rápida.',
+    blurb: 'Fase 6. Último voo antes dos desafios em terra.',
     speed: 3.8,
     gravity: 0.46,
     flap: -7.4,
@@ -247,7 +240,8 @@ const LEVELS = [
     flagX: 6300,
     flagY: 200,
     end: 6800
-  }
+  },
+  ...CHALLENGE_LEVELS
 ]
 
 function frameRect(frame) {
@@ -568,16 +562,18 @@ export function Jogo() {
         player.slide += player.vy < 0 ? 2 : 1
         box = body()
       } else {
-      if (press.right) player.vx += 0.55
-      if (press.left) player.vx -= 0.55
-      const max = press.down && player.grounded ? 6.4 : 4.6
-      if (!press.left && !press.right) player.vx *= player.grounded ? 0.78 : 0.992
-      player.vx = Math.max(-max, Math.min(max, player.vx))
-      if (player.vx > 0.2) player.facing = 1
-      if (player.vx < -0.2) player.facing = -1
+        if (press.right) player.vx += 0.55
+        if (press.left) player.vx -= 0.55
+        const max = press.down && player.grounded ? 6.4 : 4.6
+        if (!press.left && !press.right) {
+          player.vx *= player.grounded ? (level.groundFriction ?? 0.78) : 0.992
+        }
+        player.vx = Math.max(-max, Math.min(max, player.vx))
+        if (player.vx > 0.2) player.facing = 1
+        if (player.vx < -0.2) player.facing = -1
 
-      player.x += player.vx
-      box = body()
+        player.x += player.vx
+        box = body()
       }
       level.platforms.forEach((platform) => {
         if (platform.oneWay || !overlaps(box, platform)) return
@@ -628,12 +624,20 @@ export function Jogo() {
         }
       }
 
-      if (player.grounded) player.coyote = 8
+      if (player.grounded) player.coyote = level.coyoteFrames ?? 8
       else player.coyote = Math.max(0, player.coyote - 1)
       if (player.land > 0 && Math.abs(player.vx) < 0.5) player.land -= 1
       else if (Math.abs(player.vx) > 0.5) player.land = 0
       player.run += Math.abs(player.vx)
       player.slide += Math.abs(player.vx)
+
+      if (level.hazards) {
+        const playerBox = body()
+        if (level.hazards.some(({ hitbox }) => overlaps(playerBox, hitbox))) {
+          loseLife(level.hazardMessage)
+          return
+        }
+      }
 
       const fresh = []
       coins.forEach((coin) => {
@@ -767,6 +771,8 @@ export function Jogo() {
         }
       }
 
+      if (level.theme) drawChallengeScenery(context, level, camera, VIEW_W, VIEW_H, clock)
+
       level.platforms.forEach((platform) => {
         const x = platform.x - camera
         context.fillStyle = platform.oneWay ? level.brick : level.dirt
@@ -774,6 +780,8 @@ export function Jogo() {
         context.fillStyle = platform.oneWay ? level.brickTop : level.grass
         context.fillRect(x, platform.y, platform.w, platform.oneWay ? 8 : 16)
       })
+
+      level.hazards?.forEach((hazard) => drawChallengeObstacle(context, level.theme, hazard, camera, VIEW_W))
 
       coins.forEach((coin) => {
         if (coin.got) return
@@ -980,9 +988,9 @@ export function Jogo() {
         <h1>JUNA Run</h1>
         <details className="jogo-rules">
           <summary>Como jogar</summary>
-          <p>60 segundos por fase. Nas três últimas, toque em Pular para bater a asa. Sem vidas: 10 moedas para continuar ou volte ao início.</p>
+          <p>Nove fases, 60 segundos em cada. Nas fases 4 a 6, toque em Pular para bater a asa. Nas fases 7 a 9, segure Pular para saltar mais alto sobre obstáculos e vãos. Sem vidas: 10 moedas para continuar ou volte ao início.</p>
         </details>
-        <p className="jogo-lead jogo-lead--desktop">Seis fases. Cada fase tem 60 segundos. Cada moeda entra no saldo. Nas três últimas, toque para bater a asa: a JUNA avança e cai se você parar. Se as 3 vidas acabarem, você pode pagar 10 moedas para continuar ou voltar ao início.</p>
+        <p className="jogo-lead jogo-lead--desktop">Nove fases de 60 segundos. Bata a asa nas fases 4 a 6. Depois, pule cactos, troncos, cristais e vãos no deserto, na floresta e no gelo. Bater ou cair custa um coração.</p>
       </header>
       <div className="jogo-hud">
         <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
@@ -1000,7 +1008,7 @@ export function Jogo() {
         <canvas
           ref={canvasRef}
           className="jogo-screen"
-          aria-label="Fases da JUNA. No chão, corre até a bandeira. No céu, toque para bater a asa."
+          aria-label="Fases da JUNA. Pule obstáculos e vãos até a bandeira. No céu, toque para bater a asa."
           onPointerDown={() => hold('jump', true)}
           onPointerUp={() => hold('jump', false)}
           onPointerLeave={() => hold('jump', false)}
@@ -1012,7 +1020,7 @@ export function Jogo() {
         <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
         <button type="button" className="is-jump" aria-label="Pular" onPointerDown={() => hold('jump', true)} onPointerUp={() => hold('jump', false)} onPointerLeave={() => hold('jump', false)}>Pular</button>
       </div>
-      <p className="jogo-help">Setas ou WASD. No chão, espaço pula e para baixo a JUNA rasteira. No céu, toque, espaço ou para cima bate a asa. Se o tempo acabar, a JUNA perde um coração. Se cair no céu, espaço ou Tentar de novo recomeça a fase. Sem vidas, pague 10 moedas para continuar ou volte ao início.</p>
+      <p className="jogo-help">Use setas ou WASD. No chão, segure Espaço para pular mais alto e use a seta para baixo para rastejar. No céu, toque, Espaço ou seta para cima bate a asa. Sem vidas, pague 10 moedas para continuar ou volte ao início.</p>
     </main>
   )
 }
