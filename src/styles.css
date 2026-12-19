@@ -2457,6 +2457,10 @@ body.cart-open { overflow: hidden; }
   padding: 8px 14px;
 }
 
+.jogo-hud .jogo-sound[aria-pressed="true"] {
+  background: var(--yellow);
+}
+
 .jogo-stage {
   display: flex;
   justify-content: center;

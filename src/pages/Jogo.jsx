@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../cart/CartContext'
+import { createGameAudio, readSoundPreference, saveSoundPreference } from '../utils/gameAudio'
 
 const SHEET = '/assets/sprites/sprite%20doze%20poses.png'
 const COLS = [0, 384, 768, 1152, 1536]
@@ -288,6 +289,7 @@ function flyHalfBelow(y) {
 
 export function Jogo() {
   const canvasRef = useRef(null)
+  const audioRef = useRef(null)
   const keys = useRef({})
   const reset = useRef(false)
   const retry = useRef(false)
@@ -302,6 +304,7 @@ export function Jogo() {
   earnRef.current = earn
   spendRef.current = spend
   saldoRef.current = saldo
+  const [soundEnabled, setSoundEnabled] = useState(readSoundPreference)
   const [hud, setHud] = useState({
     phase: 1,
     phases: LEVELS.length,
@@ -317,6 +320,8 @@ export function Jogo() {
   useEffect(() => {
     const canvas = canvasRef.current
     const context = canvas.getContext('2d')
+    const audio = createGameAudio(readSoundPreference())
+    audioRef.current = audio
     let clock = 0
     let raf = 0
     let stopped = false
@@ -397,6 +402,7 @@ export function Jogo() {
 
     function loseLife(message) {
       lives -= 1
+      audio.play('loseLife')
       if (lives <= 0) {
         lives = 0
         player.vx = 0
@@ -550,6 +556,7 @@ export function Jogo() {
         if (press.jump && !press.jumpUsed) {
           player.vy = level.flap
           press.jumpUsed = true
+          audio.play('flap')
         }
         if (!press.jump) press.jumpUsed = false
         player.vy = Math.min(player.vy + level.gravity, 9)
@@ -588,6 +595,7 @@ export function Jogo() {
           player.grounded = false
           player.coyote = 0
           press.jumpUsed = true
+          audio.play('jump')
         }
         if (!press.jump && player.vy < -4.2) player.vy = -4.2
         const supported = level.platforms.some((platform) => {
@@ -653,9 +661,11 @@ export function Jogo() {
           status = level.blurb
           banner = 80
           spawn()
+          audio.play('nextLevel')
         } else {
           won = true
           status = 'A JUNA chegou.'
+          audio.play('victory')
         }
         publish()
         return
@@ -665,6 +675,7 @@ export function Jogo() {
         const left = coins.some((coin) => !coin.got)
         if (saved) status = left ? 'Moeda no saldo.' : 'Todas as moedas. Agora a bandeira.'
         else status = 'Entre para guardar as moedas.'
+        audio.play('coin')
         publish()
       }
     }
@@ -851,7 +862,13 @@ export function Jogo() {
       }
       const name = map[event.code]
       if (!name) return
+      // Let the sound toggle handle Space when it has focus.
+      if (event.code === 'Space' && event.target instanceof Element && event.target.closest('.jogo-sound')) {
+        if (!down) keys.current[name] = false
+        return
+      }
       event.preventDefault()
+      if (down && !event.repeat) audio.unlock()
       if (down && waiting && !continueWait && name === 'jump' && !event.repeat) retry.current = true
       keys.current[name] = down
     }
@@ -925,8 +942,22 @@ export function Jogo() {
       window.cancelAnimationFrame(raf)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
+      audio.dispose()
+      audioRef.current = null
     }
   }, [])
+
+  function unlockAudio() {
+    audioRef.current?.unlock()
+  }
+
+  function toggleSound() {
+    const enabled = !soundEnabled
+    setSoundEnabled(enabled)
+    saveSoundPreference(enabled)
+    audioRef.current?.setEnabled(enabled)
+    if (enabled) unlockAudio()
+  }
 
   function hold(name, pressed) {
     keys.current[name] = pressed
@@ -957,12 +988,15 @@ export function Jogo() {
         <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
         <span>Moedas {hud.coins}/{hud.total}</span>
         <span>{hud.status}</span>
+        <button type="button" className="jogo-sound" aria-pressed={soundEnabled} onClick={toggleSound}>
+          Som <small aria-hidden="true">· {soundEnabled ? 'ligado' : 'desligado'}</small>
+        </button>
         {hud.continueWait ? null : <button type="button" onClick={() => { reset.current = true }}>De novo</button>}
         {hud.continueWait ? <button type="button" onClick={() => { payContinue() }}>Pagar 10 moedas</button> : null}
         {hud.continueWait ? <button type="button" onClick={() => { giveUpContinue.current = true }}>Voltar ao início</button> : null}
         {hud.waiting && !hud.continueWait ? <button type="button" onClick={() => { retry.current = true }}>Tentar de novo</button> : null}
       </div>
-      <div className="jogo-stage">
+      <div className="jogo-stage" onPointerDown={unlockAudio} onPointerUp={unlockAudio}>
         <canvas
           ref={canvasRef}
           className="jogo-screen"
@@ -972,7 +1006,7 @@ export function Jogo() {
           onPointerLeave={() => hold('jump', false)}
         />
       </div>
-      <div className="jogo-pad" aria-label="Controles do jogo">
+      <div className="jogo-pad" aria-label="Controles do jogo" onPointerDown={unlockAudio} onPointerUp={unlockAudio}>
         <button type="button" aria-label="Esquerda" onPointerDown={() => hold('left', true)} onPointerUp={() => hold('left', false)} onPointerLeave={() => hold('left', false)}>←</button>
         <button type="button" aria-label="Direita" onPointerDown={() => hold('right', true)} onPointerUp={() => hold('right', false)} onPointerLeave={() => hold('right', false)}>→</button>
         <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
