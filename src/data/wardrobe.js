@@ -30,6 +30,12 @@ export const wardrobePieces = [
   { id: 'hair-18', slot: 'hair', name: 'Bob rosa', detail: 'Peca de cabelo', price: 88, image: assetImg('hair', 'Corte bob rosa neon para boneca-4.png') },
   { id: 'hair-19', slot: 'hair', name: 'Rosa neon', detail: 'Peca de cabelo', price: 96, image: assetImg('hair', 'Cabelo de boneca rosa neon-5.png') },
 
+  { id: 'eyes-01', slot: 'eyes', name: 'Castanhos brilhantes', detail: 'Olhos', price: 72, image: assetImg('eyes', 'Olhos castanhos brilhantes da JUNA-1.png') },
+  { id: 'eyes-02', slot: 'eyes', name: 'Violeta felinos', detail: 'Olhos', price: 78, image: assetImg('eyes', 'Olhos violeta felinos com estrelas-2.png') },
+  { id: 'eyes-03', slot: 'eyes', name: 'Azul-ceu', detail: 'Olhos', price: 74, image: assetImg('eyes', 'Par de olhos azul-céu para JUNA-3.png') },
+  { id: 'eyes-04', slot: 'eyes', name: 'Verdes estilizados', detail: 'Olhos', price: 76, image: assetImg('eyes', 'Par de olhos verdes estilizados-4.png') },
+  { id: 'eyes-05', slot: 'eyes', name: 'Mel serenos', detail: 'Olhos', price: 75, image: assetImg('eyes', 'Olhos de mel serenos para Juna-5.png') },
+
   { id: 'top-01', slot: 'top', name: 'Blusa rose JUNA', detail: 'Blusa', price: 79, image: assetImg('blouse', 'Blusa rosé com gola V e JUNA-1.png') },
   { id: 'top-02', slot: 'top', name: 'Blusa margarida', detail: 'Blusa', price: 82, image: assetImg('blouse', 'Blusa amarela com margarida bordada-2.png') },
   { id: 'top-03', slot: 'top', name: 'Blusa lilas', detail: 'Blusa', price: 84, image: assetImg('blouse', 'Blusa lilás ajustada com mangas bufantes.png') },
@@ -69,6 +75,7 @@ function productsFromPieces(pieces, tag) {
 
 const dolls = wardrobePieces.filter((piece) => piece.slot === 'doll')
 const hairs = wardrobePieces.filter((piece) => piece.slot === 'hair')
+const eyes = wardrobePieces.filter((piece) => piece.slot === 'eyes')
 const tops = wardrobePieces.filter((piece) => piece.slot === 'top')
 const pants = wardrobePieces.filter((piece) => piece.id.startsWith('pants-'))
 const shorts = wardrobePieces.filter((piece) => piece.id.startsWith('shorts-'))
@@ -92,6 +99,15 @@ export const wardrobeCollections = [
     count: `${hairs.length} pecas de cabelo`,
     disclaimer: 'Pecas para o avatar. Produtos e precos ficticios.',
     products: productsFromPieces(hairs, 'NOVO')
+  },
+  {
+    id: 'olhos-peca',
+    theme: 'wardrobe',
+    eyebrow: 'LINHA OLHOS',
+    title: 'Os olhares',
+    count: `${eyes.length} pares de olhos`,
+    disclaimer: 'Pecas para o avatar. Produtos e precos ficticios.',
+    products: productsFromPieces(eyes, 'NOVO')
   },
   {
     id: 'blusas',
@@ -135,10 +151,11 @@ export function wardrobeById(id) {
   return wardrobePieces.find((piece) => piece.id === id)
 }
 
-export const AVATAR_SLOTS = ['doll', 'hair', 'top', 'bottom']
+export const AVATAR_SLOTS = ['doll', 'eyes', 'hair', 'top', 'bottom']
 
 export const AVATAR_SLOT_LABELS = {
   doll: 'Boneca',
+  eyes: 'Olhos',
   hair: 'Cabelo',
   top: 'Blusa',
   bottom: 'Parte de baixo'
@@ -157,6 +174,7 @@ export const AVATAR_DOLL_SCALE = 0.88
 /** Marco no corpo da boneca (0 = topo do PNG, 1 = pes). */
 export const AVATAR_DOLL_POINTS = {
   hairCenter: 0.158,
+  eyesCenter: 0.262,
   topShoulder: 0.31,
   topHem: 0.448,
   skirtWaist: 0.48,
@@ -171,6 +189,7 @@ export function avatarStageY(dollFraction) {
 
 export const AVATAR_LAYER_LAYOUT = {
   doll: { scale: AVATAR_DOLL_SCALE, anchor: 'bottom' },
+  eyes: { cx: 0.5, cy: avatarStageY(AVATAR_DOLL_POINTS.eyesCenter), w: 0.26 },
   hair: { cx: 0.5, cy: avatarStageY(AVATAR_DOLL_POINTS.hairCenter), w: 0.53 },
   top: {
     cx: 0.5,

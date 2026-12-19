@@ -3,7 +3,7 @@ import { AVATAR_SLOT_LABELS, AVATAR_SLOTS, wardrobePieces } from '../data/wardro
 import { AvatarPreview } from './AvatarPreview'
 
 function emptyOutfit() {
-  return { doll: '', hair: '', top: '', bottom: '' }
+  return { doll: '', eyes: '', hair: '', top: '', bottom: '' }
 }
 
 export function AvatarBuilder({ ownedIds, savedOutfit, onSave, busy }) {
@@ -13,7 +13,7 @@ export function AvatarBuilder({ ownedIds, savedOutfit, onSave, busy }) {
     [ownedIds]
   )
   const bySlot = useMemo(() => {
-    const groups = { doll: [], hair: [], top: [], bottom: [] }
+    const groups = { doll: [], eyes: [], hair: [], top: [], bottom: [] }
     owned.forEach((piece) => groups[piece.slot].push(piece))
     return groups
   }, [owned])
@@ -37,7 +37,7 @@ export function AvatarBuilder({ ownedIds, savedOutfit, onSave, busy }) {
   if (!owned.length) {
     return (
       <p className="perfil-lead">
-        Compre bonecas, cabelos e roupas na Store para montar seu avatar aqui.
+        Compre bonecas, olhos, cabelos e roupas na Store para montar seu avatar aqui.
       </p>
     )
   }

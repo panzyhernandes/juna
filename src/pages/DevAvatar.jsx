@@ -7,6 +7,7 @@ import { wardrobePieces } from '../data/wardrobe'
 export function DevAvatar() {
   const [savedOutfit, setSavedOutfit] = useState({
     doll: 'doll-01',
+    eyes: 'eyes-03',
     hair: 'hair-13',
     top: 'top-03',
     bottom: 'skirt-04'

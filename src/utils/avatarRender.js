@@ -1,6 +1,6 @@
 import { AVATAR_STAGE, avatarLayoutForPiece, wardrobeById } from '../data/wardrobe'
 
-const LAYER_ORDER = ['doll', 'bottom', 'top', 'hair']
+const LAYER_ORDER = ['doll', 'bottom', 'top', 'eyes', 'hair']
 const imageCache = new Map()
 const boundsCache = new Map()
 
