@@ -154,17 +154,31 @@ export const AVATAR_STAGE = { width: 1024, height: 1536 }
 /** Boneca um pouco menor para casar com cabelo e roupas. */
 export const AVATAR_DOLL_SCALE = 0.88
 
+/** Marco no corpo da boneca (0 = topo do PNG, 1 = pes). */
+export const AVATAR_DOLL_POINTS = {
+  hairCenter: 0.158,
+  topHem: 0.386,
+  skirtWaist: 0.368,
+  shortsWaist: 0.372,
+  pantsWaist: 0.36
+}
+
+export function avatarStageY(dollFraction) {
+  const top = 1 - AVATAR_DOLL_SCALE
+  return top + AVATAR_DOLL_SCALE * dollFraction
+}
+
 export const AVATAR_LAYER_LAYOUT = {
   doll: { scale: AVATAR_DOLL_SCALE, anchor: 'bottom' },
-  hair: { cx: 0.5, cy: 0.136, w: 0.53 },
-  top: { cx: 0.5, hemY: 0.432, w: 0.56 }
+  hair: { cx: 0.5, cy: avatarStageY(AVATAR_DOLL_POINTS.hairCenter), w: 0.53 },
+  top: { cx: 0.5, hemY: avatarStageY(AVATAR_DOLL_POINTS.topHem), w: 0.56 }
 }
 
 /** Parte de baixo: ancora a cintura do recorte (nao a borda do PNG). */
 export const AVATAR_BOTTOM_LAYOUT = {
-  skirt: { cx: 0.5, waistY: 0.408, w: 0.53 },
-  shorts: { cx: 0.5, waistY: 0.412, w: 0.54 },
-  pants: { cx: 0.5, waistY: 0.402, w: 0.55 }
+  skirt: { cx: 0.5, waistY: avatarStageY(AVATAR_DOLL_POINTS.skirtWaist), w: 0.53 },
+  shorts: { cx: 0.5, waistY: avatarStageY(AVATAR_DOLL_POINTS.shortsWaist), w: 0.54 },
+  pants: { cx: 0.5, waistY: avatarStageY(AVATAR_DOLL_POINTS.pantsWaist), w: 0.55 }
 }
 
 export function avatarLayoutForPiece(slot, pieceId) {
