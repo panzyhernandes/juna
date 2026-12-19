@@ -60,6 +60,15 @@ function drawLayer(ctx, slot, pieceId, img, bounds) {
   const layout = avatarLayoutForPiece(slot, pieceId)
   const { width: W, height: H } = AVATAR_STAGE
 
+  if (layout?.scale != null && layout.anchor === 'bottom') {
+    const tw = W * layout.scale
+    const th = img.naturalHeight * (tw / img.naturalWidth)
+    const x = (W - tw) / 2
+    const y = H - th
+    ctx.drawImage(img, x, y, tw, th)
+    return
+  }
+
   if (layout?.fill) {
     ctx.drawImage(img, 0, 0, W, H)
     return

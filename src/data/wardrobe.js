@@ -151,20 +151,20 @@ export const AVATAR_STAGE = { width: 1024, height: 1536 }
  * Posicao das pecas soltas (cabelo/roupa) sobre a boneca.
  * cx/cy: centro relativo ao palco; w: largura relativa ao palco.
  */
-/** Linha da cintura no palco (top + bottom alinham o recorte aqui). */
-export const AVATAR_WAIST_Y = 0.356
+/** Boneca um pouco menor para casar com cabelo e roupas. */
+export const AVATAR_DOLL_SCALE = 0.88
 
 export const AVATAR_LAYER_LAYOUT = {
-  doll: { fill: true },
-  hair: { cx: 0.5, cy: 0.125, w: 0.44 },
-  top: { cx: 0.5, hemY: AVATAR_WAIST_Y, w: 0.49 }
+  doll: { scale: AVATAR_DOLL_SCALE, anchor: 'bottom' },
+  hair: { cx: 0.5, cy: 0.136, w: 0.53 },
+  top: { cx: 0.5, hemY: 0.432, w: 0.56 }
 }
 
 /** Parte de baixo: ancora a cintura do recorte (nao a borda do PNG). */
 export const AVATAR_BOTTOM_LAYOUT = {
-  skirt: { cx: 0.5, waistY: AVATAR_WAIST_Y, w: 0.44 },
-  shorts: { cx: 0.5, waistY: AVATAR_WAIST_Y + 0.006, w: 0.45 },
-  pants: { cx: 0.5, waistY: AVATAR_WAIST_Y - 0.008, w: 0.46 }
+  skirt: { cx: 0.5, waistY: 0.408, w: 0.53 },
+  shorts: { cx: 0.5, waistY: 0.412, w: 0.54 },
+  pants: { cx: 0.5, waistY: 0.402, w: 0.55 }
 }
 
 export function avatarLayoutForPiece(slot, pieceId) {
