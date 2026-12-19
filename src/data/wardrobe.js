@@ -158,9 +158,9 @@ export const AVATAR_DOLL_SCALE = 0.88
 export const AVATAR_DOLL_POINTS = {
   hairCenter: 0.158,
   topHem: 0.386,
-  skirtWaist: 0.368,
-  shortsWaist: 0.372,
-  pantsWaist: 0.36
+  skirtWaist: 0.418,
+  shortsWaist: 0.41,
+  pantsWaist: 0.398
 }
 
 export function avatarStageY(dollFraction) {
