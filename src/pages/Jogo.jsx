@@ -291,9 +291,17 @@ export function Jogo() {
   const keys = useRef({})
   const reset = useRef(false)
   const retry = useRef(false)
-  const { saldo, earn } = useCart()
+  const paidLives = useRef(false)
+  const brokeLives = useRef(false)
+  const giveUpContinue = useRef(false)
+  const payingLives = useRef(false)
+  const { saldo, earn, spend } = useCart()
   const earnRef = useRef(earn)
+  const spendRef = useRef(spend)
+  const saldoRef = useRef(saldo)
   earnRef.current = earn
+  spendRef.current = spend
+  saldoRef.current = saldo
   const [hud, setHud] = useState({
     phase: 1,
     phases: LEVELS.length,
@@ -302,7 +310,8 @@ export function Jogo() {
     total: LEVELS[0].coins.length,
     lives: 3,
     status: LEVELS[0].blurb,
-    waiting: false
+    waiting: false,
+    continueWait: false
   })
 
   useEffect(() => {
@@ -334,6 +343,15 @@ export function Jogo() {
     let status = level.blurb
     let banner = 70
     let waiting = false
+    let continueWait = false
+    let timeLeft = 60
+    let timedAt = 0
+    const CONTINUE_COST = 10
+
+    function resetTimer() {
+      timeLeft = 60
+      timedAt = performance.now()
+    }
 
     function publish() {
       const coinsGot = coins.filter((coin) => coin.got).length
@@ -345,11 +363,13 @@ export function Jogo() {
         total: coins.length,
         lives,
         status,
-        waiting
+        waiting,
+        continueWait
       })
     }
 
     publish()
+    resetTimer()
 
     function spawn() {
       player.x = 120
@@ -358,6 +378,50 @@ export function Jogo() {
       player.vy = 0
       player.grounded = !level.fly
       player.coyote = 0
+      resetTimer()
+    }
+
+    function restartRun(message) {
+      won = false
+      lives = 3
+      levelIndex = 0
+      level = LEVELS[0]
+      coins = makeCoins(level)
+      status = message
+      banner = 70
+      waiting = false
+      continueWait = false
+      spawn()
+      publish()
+    }
+
+    function loseLife(message) {
+      lives -= 1
+      if (lives <= 0) {
+        lives = 0
+        player.vx = 0
+        player.vy = 0
+        resetTimer()
+        if (saldoRef.current < CONTINUE_COST) {
+          restartRun('Sem 10 moedas. O jogo volta ao início.')
+          return
+        }
+        continueWait = true
+        waiting = true
+        status = 'As 3 vidas acabaram. Pague 10 moedas ou volte ao início.'
+        publish()
+        return
+      }
+      status = message
+      if (level.fly) {
+        waiting = true
+        player.vx = 0
+        player.vy = 0
+        resetTimer()
+      } else {
+        spawn()
+      }
+      publish()
     }
 
     function body() {
@@ -415,8 +479,37 @@ export function Jogo() {
         status = level.blurb
         banner = 70
         waiting = false
+        continueWait = false
         spawn()
         publish()
+      }
+      if (continueWait) {
+        if (giveUpContinue.current) {
+          giveUpContinue.current = false
+          paidLives.current = false
+          brokeLives.current = false
+          restartRun('O jogo voltou ao início.')
+          return
+        }
+        if (paidLives.current) {
+          paidLives.current = false
+          brokeLives.current = false
+          lives = 3
+          continueWait = false
+          waiting = false
+          keys.current.jump = false
+          keys.current.jumpUsed = false
+          status = 'As 3 vidas voltaram.'
+          spawn()
+          publish()
+          return
+        }
+        if (brokeLives.current || saldoRef.current < CONTINUE_COST) {
+          brokeLives.current = false
+          paidLives.current = false
+          restartRun('Sem 10 moedas. O jogo volta ao início.')
+        }
+        return
       }
       if (waiting) {
         if (!retry.current) return
@@ -433,7 +526,18 @@ export function Jogo() {
         banner -= 1
         player.vx = 0
         player.vy = 0
+        timedAt = performance.now()
         return
+      }
+      const now = performance.now()
+      if (now - timedAt >= 1000) {
+        const passed = Math.floor((now - timedAt) / 1000)
+        timeLeft = Math.max(0, timeLeft - passed)
+        timedAt += passed * 1000
+        if (timeLeft <= 0) {
+          loseLife('O tempo acabou.')
+          return
+        }
       }
 
       const press = keys.current
@@ -537,21 +641,7 @@ export function Jogo() {
       }
 
       if (level.fly ? flyHalfBelow(player.y) : player.y > VIEW_H + 80) {
-        lives -= 1
-        if (lives <= 0) {
-          lives = 3
-          status = 'As moedas ficam no saldo. A fase recomeça.'
-        } else {
-          status = level.fly ? 'Saiu do céu.' : 'Caiu no vão.'
-        }
-        if (level.fly) {
-          waiting = true
-          player.vx = 0
-          player.vy = 0
-        } else {
-          spawn()
-        }
-        publish()
+        loseLife(level.fly ? 'Saiu do céu.' : 'Caiu no vão.')
         return
       }
 
@@ -577,6 +667,43 @@ export function Jogo() {
         else status = 'Entre para guardar as moedas.'
         publish()
       }
+    }
+
+    function darkSky() {
+      return level.sky[0] === '#071426' || level.sky[0] === '#4a1d3a'
+    }
+
+    function drawHeart(x, y, filled) {
+      context.save()
+      context.translate(x, y)
+      context.beginPath()
+      context.moveTo(0, 6)
+      context.bezierCurveTo(-12, -4, -8, -16, 0, -8)
+      context.bezierCurveTo(8, -16, 12, -4, 0, 6)
+      context.closePath()
+      context.fillStyle = filled ? '#ff4d8d' : 'rgba(255, 255, 255, .35)'
+      context.strokeStyle = darkSky() ? '#fff' : '#17151f'
+      context.lineWidth = 2
+      context.fill()
+      context.stroke()
+      context.restore()
+    }
+
+    function drawHudText(text, x, y, align, size, color) {
+      context.font = `700 ${size}px Outfit, sans-serif`
+      context.textAlign = align
+      context.lineWidth = 4
+      context.strokeStyle = darkSky() ? '#17151f' : '#fff'
+      context.strokeText(text, x, y)
+      context.fillStyle = color
+      context.fillText(text, x, y)
+    }
+
+    function drawRoundHud() {
+      const ink = darkSky() ? '#fff' : '#17151f'
+      for (let index = 0; index < 3; index += 1) drawHeart(28 + index * 26, 34, index < lives)
+      drawHudText(String(timeLeft), VIEW_W / 2, 40, 'center', 28, timeLeft <= 10 ? '#ff4d8d' : ink)
+      drawHudText(`${saldoRef.current} moedas`, VIEW_W - 22, 38, 'right', 20, ink)
     }
 
     function draw() {
@@ -680,16 +807,24 @@ export function Jogo() {
         context.restore()
       }
 
+      drawRoundHud()
+
       if (won || banner > 0 || waiting) {
         context.fillStyle = 'rgba(23, 21, 31, .45)'
         context.fillRect(0, 0, VIEW_W, VIEW_H)
         context.fillStyle = '#fff'
         context.font = '700 42px Outfit, sans-serif'
         context.textAlign = 'center'
-        context.fillText(won ? 'A JUNA chegou!' : waiting ? status : level.name, VIEW_W / 2, VIEW_H / 2)
-        if (waiting) {
+        if (continueWait) {
+          context.fillText('As 3 vidas acabaram.', VIEW_W / 2, VIEW_H / 2 - 16)
           context.font = '700 22px Outfit, sans-serif'
-          context.fillText('Espaço ou Tentar de novo', VIEW_W / 2, VIEW_H / 2 + 42)
+          context.fillText('10 moedas para continuar ou volte ao início.', VIEW_W / 2, VIEW_H / 2 + 28)
+        } else {
+          context.fillText(won ? 'A JUNA chegou!' : waiting ? status : level.name, VIEW_W / 2, VIEW_H / 2)
+          if (waiting) {
+            context.font = '700 22px Outfit, sans-serif'
+            context.fillText('Espaço ou Tentar de novo', VIEW_W / 2, VIEW_H / 2 + 42)
+          }
         }
       }
     }
@@ -717,7 +852,7 @@ export function Jogo() {
       const name = map[event.code]
       if (!name) return
       event.preventDefault()
-      if (down && waiting && name === 'jump' && !event.repeat) retry.current = true
+      if (down && waiting && !continueWait && name === 'jump' && !event.repeat) retry.current = true
       keys.current[name] = down
     }
     const down = (event) => onKey(event, true)
@@ -798,19 +933,28 @@ export function Jogo() {
     if (!pressed && name === 'jump') keys.current.jumpUsed = false
   }
 
+  async function payContinue() {
+    if (payingLives.current) return
+    payingLives.current = true
+    const ok = await spendRef.current(10)
+    payingLives.current = false
+    if (ok) paidLives.current = true
+    else if (saldoRef.current < 10) brokeLives.current = true
+  }
+
   return (
     <main className="jogo">
       <p className="eyebrow">JOGO</p>
       <h1>JUNA Run</h1>
-      <p className="jogo-lead">Seis fases. Cada moeda entra no saldo. Nas três últimas, toque para bater a asa: a JUNA avança e cai se você parar.</p>
+      <p className="jogo-lead">Seis fases. Cada fase tem 60 segundos. Cada moeda entra no saldo. Nas três últimas, toque para bater a asa: a JUNA avança e cai se você parar. Se as 3 vidas acabarem, você pode pagar 10 moedas para continuar ou voltar ao início.</p>
       <div className="jogo-hud">
         <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
         <span>Moedas {hud.coins}/{hud.total}</span>
-        <span>Saldo {saldo}</span>
-        <span>Vidas {hud.lives}</span>
         <span>{hud.status}</span>
-        <button type="button" onClick={() => { reset.current = true }}>De novo</button>
-        {hud.waiting ? <button type="button" onClick={() => { retry.current = true }}>Tentar de novo</button> : null}
+        {hud.continueWait ? null : <button type="button" onClick={() => { reset.current = true }}>De novo</button>}
+        {hud.continueWait ? <button type="button" onClick={() => { payContinue() }}>Pagar 10 moedas</button> : null}
+        {hud.continueWait ? <button type="button" onClick={() => { giveUpContinue.current = true }}>Voltar ao início</button> : null}
+        {hud.waiting && !hud.continueWait ? <button type="button" onClick={() => { retry.current = true }}>Tentar de novo</button> : null}
       </div>
       <canvas
         ref={canvasRef}
@@ -826,7 +970,7 @@ export function Jogo() {
         <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
         <button type="button" className="is-jump" aria-label="Pular" onPointerDown={() => hold('jump', true)} onPointerUp={() => hold('jump', false)} onPointerLeave={() => hold('jump', false)}>Pular</button>
       </div>
-      <p className="jogo-help">Setas ou WASD. No chão, espaço pula e para baixo a JUNA rasteira. No céu, toque, espaço ou para cima bate a asa. Se cair no céu, espaço ou Tentar de novo recomeça a fase.</p>
+      <p className="jogo-help">Setas ou WASD. No chão, espaço pula e para baixo a JUNA rasteira. No céu, toque, espaço ou para cima bate a asa. Se o tempo acabar, a JUNA perde um coração. Se cair no céu, espaço ou Tentar de novo recomeça a fase. Sem vidas, pague 10 moedas para continuar ou volte ao início.</p>
     </main>
   )
 }

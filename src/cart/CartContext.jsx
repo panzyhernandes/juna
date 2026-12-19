@@ -176,6 +176,26 @@ export function CartProvider({ children }) {
         .catch(() => setToast('Não deu para guardar a moeda.'))
       return true
     },
+    async spend(amount = 10) {
+      const cost = Math.floor(amount)
+      if (cost < 1) return false
+      if (!user) {
+        setToast('Entre para pagar as vidas com o saldo.')
+        return false
+      }
+      if (saldo < cost) {
+        setToast(`Faltam ${cost - saldo} moedas no saldo.`)
+        return false
+      }
+      try {
+        const data = await api('/coins/spend', { method: 'POST', body: { amount: cost } })
+        setSaldo(data.coins)
+        return true
+      } catch (error) {
+        setToast(error.message)
+        return false
+      }
+    },
     async pay() {
       if (coinsDue < 1) return
       if (!user) {
