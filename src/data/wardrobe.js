@@ -159,8 +159,8 @@ export const AVATAR_DOLL_POINTS = {
   hairCenter: 0.158,
   topHem: 0.386,
   skirtWaist: 0.48,
-  shortsWaist: 0.44,
-  pantsWaist: 0.42
+  shortsWaist: 0.48,
+  pantsWaist: 0.44
 }
 
 export function avatarStageY(dollFraction) {
@@ -180,13 +180,13 @@ export const AVATAR_BOTTOM_LAYOUT = {
     cx: 0.5,
     waistY: avatarStageY(AVATAR_DOLL_POINTS.skirtWaist),
     waistBand: 0.22,
-    w: 0.41
+    w: 0.46
   },
   shorts: {
     cx: 0.5,
     waistY: avatarStageY(AVATAR_DOLL_POINTS.shortsWaist),
-    waistBand: 0.14,
-    w: 0.47
+    waistBand: 0.24,
+    w: 0.48
   },
   pants: {
     cx: 0.5,
