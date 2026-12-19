@@ -76,6 +76,7 @@ const LEVELS = [
       [6600, 290],
       [6700, 340]
     ],
+    checkpoints: [2020, 4720],
     flagX: 6880,
     end: 7280
   },
@@ -127,6 +128,7 @@ const LEVELS = [
       [6100, 290],
       [6400, 300]
     ],
+    checkpoints: [2310, 4000],
     flagX: 6460,
     end: 6860
   },
@@ -175,6 +177,7 @@ const LEVELS = [
       [6140, 340],
       [6400, 300]
     ],
+    checkpoints: [2670, 4330],
     flagX: 6400,
     end: 6860
   },
@@ -195,6 +198,7 @@ const LEVELS = [
     flag: '#ff4d8d',
     platforms: [],
     coins: flightCoins(13, 400, 480, 210, 90, 0.7),
+    checkpoints: [2200, 4300],
     flagX: 6400,
     flagY: 180,
     end: 6900
@@ -216,6 +220,7 @@ const LEVELS = [
     flag: '#7af3ff',
     platforms: [],
     coins: flightCoins(12, 480, 520, 230, 130, 0.85),
+    checkpoints: [2200, 4300],
     flagX: 6500,
     flagY: 150,
     end: 7000
@@ -237,6 +242,7 @@ const LEVELS = [
     flag: '#ffe14a',
     platforms: [],
     coins: flightCoins(14, 360, 440, 200, 150, 0.55),
+    checkpoints: [2100, 4200],
     flagX: 6300,
     flagY: 200,
     end: 6800
@@ -287,16 +293,10 @@ export function Jogo() {
   const keys = useRef({})
   const reset = useRef(false)
   const retry = useRef(false)
-  const paidLives = useRef(false)
-  const brokeLives = useRef(false)
-  const giveUpContinue = useRef(false)
-  const payingLives = useRef(false)
-  const { saldo, earn, spend } = useCart()
+  const { saldo, earn } = useCart()
   const earnRef = useRef(earn)
-  const spendRef = useRef(spend)
   const saldoRef = useRef(saldo)
   earnRef.current = earn
-  spendRef.current = spend
   saldoRef.current = saldo
   const [soundEnabled, setSoundEnabled] = useState(readSoundPreference)
   const [hud, setHud] = useState({
@@ -305,10 +305,11 @@ export function Jogo() {
     name: LEVELS[0].name,
     coins: 0,
     total: LEVELS[0].coins.length,
+    checkpoint: 0,
+    checkpoints: LEVELS[0].checkpoints.length,
     lives: 3,
     status: LEVELS[0].blurb,
-    waiting: false,
-    continueWait: false
+    waiting: false
   })
 
   useEffect(() => {
@@ -337,15 +338,14 @@ export function Jogo() {
     let levelIndex = 0
     let level = LEVELS[0]
     let coins = makeCoins(level)
+    let checkpointIndex = -1
     let lives = 3
     let won = false
     let status = level.blurb
     let banner = 70
     let waiting = false
-    let continueWait = false
     let timeLeft = 60
     let timedAt = 0
-    const CONTINUE_COST = 10
 
     function resetTimer() {
       timeLeft = 60
@@ -360,10 +360,11 @@ export function Jogo() {
         name: level.name,
         coins: coinsGot,
         total: coins.length,
+        checkpoint: checkpointIndex + 1,
+        checkpoints: level.checkpoints.length,
         lives,
         status,
-        waiting,
-        continueWait
+        waiting
       })
     }
 
@@ -371,25 +372,28 @@ export function Jogo() {
     resetTimer()
 
     function spawn() {
-      player.x = 120
+      player.x = level.checkpoints[checkpointIndex] ?? 120
       player.y = level.fly ? 200 : GROUND - player.h
       player.vx = 0
       player.vy = 0
+      player.facing = 1
       player.grounded = !level.fly
       player.coyote = 0
+      player.land = 0
+      player.run = 0
+      player.slide = 0
       resetTimer()
     }
 
-    function restartRun(message) {
-      won = false
-      lives = 3
-      levelIndex = 0
-      level = LEVELS[0]
+    function startLevel(index) {
+      levelIndex = index
+      level = LEVELS[index]
       coins = makeCoins(level)
-      status = message
-      banner = 70
+      checkpointIndex = -1
+      status = level.blurb
+      banner = index === 0 ? 70 : 80
       waiting = false
-      continueWait = false
+      retry.current = false
       spawn()
       publish()
     }
@@ -397,30 +401,15 @@ export function Jogo() {
     function loseLife(message) {
       lives -= 1
       audio.play('loseLife')
-      if (lives <= 0) {
-        lives = 0
-        player.vx = 0
-        player.vy = 0
-        resetTimer()
-        if (saldoRef.current < CONTINUE_COST) {
-          restartRun('Sem 10 moedas. O jogo volta ao início.')
-          return
-        }
-        continueWait = true
-        waiting = true
-        status = 'As 3 vidas acabaram. Pague 10 moedas ou volte ao início.'
-        publish()
-        return
-      }
-      status = message
-      if (level.fly) {
-        waiting = true
-        player.vx = 0
-        player.vy = 0
-        resetTimer()
-      } else {
-        spawn()
-      }
+      const renewed = lives === 0
+      if (renewed) lives = 3
+
+      const destination = checkpointIndex >= 0 ? 'ao checkpoint' : 'ao início da fase'
+      status = renewed ? `3 vidas recuperadas. De volta ${destination}.` : `${message} De volta ${destination}.`
+      waiting = Boolean(level.fly)
+      retry.current = false
+      if (renewed && !waiting) banner = 70
+      spawn()
       publish()
     }
 
@@ -473,52 +462,17 @@ export function Jogo() {
         reset.current = false
         won = false
         lives = 3
-        levelIndex = 0
-        level = LEVELS[0]
-        coins = makeCoins(level)
-        status = level.blurb
-        banner = 70
-        waiting = false
-        continueWait = false
-        spawn()
-        publish()
-      }
-      if (continueWait) {
-        if (giveUpContinue.current) {
-          giveUpContinue.current = false
-          paidLives.current = false
-          brokeLives.current = false
-          restartRun('O jogo voltou ao início.')
-          return
-        }
-        if (paidLives.current) {
-          paidLives.current = false
-          brokeLives.current = false
-          lives = 3
-          continueWait = false
-          waiting = false
-          keys.current.jump = false
-          keys.current.jumpUsed = false
-          status = 'As 3 vidas voltaram.'
-          spawn()
-          publish()
-          return
-        }
-        if (brokeLives.current || saldoRef.current < CONTINUE_COST) {
-          brokeLives.current = false
-          paidLives.current = false
-          restartRun('Sem 10 moedas. O jogo volta ao início.')
-        }
-        return
+        startLevel(0)
       }
       if (waiting) {
         if (!retry.current) return
         retry.current = false
         waiting = false
-        keys.current.jump = false
-        keys.current.jumpUsed = false
+        keys.current.jumpUsed = Boolean(keys.current.jump)
+        player.vy = level.flap
         status = level.blurb
-        spawn()
+        resetTimer()
+        audio.play('flap')
         publish()
       }
       if (won) return
@@ -657,31 +611,35 @@ export function Jogo() {
         return
       }
 
+      const nextCheckpoint = level.checkpoints[checkpointIndex + 1]
+      const reachedCheckpoint = nextCheckpoint != null && player.x >= nextCheckpoint
+        && (level.fly || body().feet <= GROUND + 8)
+      if (reachedCheckpoint) {
+        checkpointIndex += 1
+        status = `Checkpoint ${checkpointIndex + 1}/${level.checkpoints.length} ativado.`
+        audio.play('checkpoint')
+      }
+
       if (player.x > level.flagX && (player.grounded || level.fly)) {
         if (levelIndex < LEVELS.length - 1) {
-          levelIndex += 1
-          level = LEVELS[levelIndex]
-          coins = makeCoins(level)
-          status = level.blurb
-          banner = 80
-          spawn()
+          startLevel(levelIndex + 1)
           audio.play('nextLevel')
         } else {
           won = true
           status = 'A JUNA chegou.'
           audio.play('victory')
+          publish()
         }
-        publish()
         return
       }
 
-      if (picked > 0) {
+      if (picked > 0 && !reachedCheckpoint) {
         const left = coins.some((coin) => !coin.got)
         if (saved) status = left ? 'Moeda no saldo.' : 'Todas as moedas. Agora a bandeira.'
         else status = 'Entre para guardar as moedas.'
         audio.play('coin')
-        publish()
       }
+      if (picked > 0 || reachedCheckpoint) publish()
     }
 
     function darkSky() {
@@ -719,6 +677,51 @@ export function Jogo() {
       for (let index = 0; index < 3; index += 1) drawHeart(28 + index * 26, 34, index < lives)
       drawHudText(String(timeLeft), VIEW_W / 2, 40, 'center', 28, timeLeft <= 10 ? '#ff4d8d' : ink)
       drawHudText(`${saldoRef.current} moedas`, VIEW_W - 22, 38, 'right', 20, ink)
+    }
+
+    function drawCheckpoint(x, active) {
+      if (x < -65 || x > VIEW_W + 65) return
+      const y = level.fly ? 158 : GROUND - 128
+      const rim = '#253146'
+      const accent = active ? '#66edb7' : '#ffe14a'
+      context.save()
+      if (level.fly) {
+        context.strokeStyle = accent
+        context.globalAlpha = 0.6
+        context.lineWidth = 3
+        context.setLineDash([6, 12])
+        context.beginPath()
+        context.moveTo(x, 68)
+        context.lineTo(x, VIEW_H - 25)
+        context.stroke()
+        context.setLineDash([])
+        context.globalAlpha = 1
+      } else {
+        context.fillStyle = rim
+        context.fillRect(x - 3, y, 6, GROUND - y)
+      }
+      context.beginPath()
+      context.arc(x, y, 16, 0, Math.PI * 2)
+      context.fillStyle = accent
+      context.strokeStyle = rim
+      context.lineWidth = 3
+      context.fill()
+      context.stroke()
+      context.beginPath()
+      if (active) {
+        context.moveTo(x - 7, y)
+        context.lineTo(x - 2, y + 5)
+        context.lineTo(x + 7, y - 5)
+      } else {
+        context.moveTo(x, y - 6)
+        context.lineTo(x, y + 2)
+        context.moveTo(x, y + 6)
+        context.lineTo(x, y + 7)
+      }
+      context.lineCap = 'round'
+      context.stroke()
+      drawHudText('CHECKPOINT', x, y - 22, 'center', 13, darkSky() ? '#fff' : rim)
+      context.restore()
     }
 
     function draw() {
@@ -782,6 +785,7 @@ export function Jogo() {
       })
 
       level.hazards?.forEach((hazard) => drawChallengeObstacle(context, level.theme, hazard, camera, VIEW_W))
+      level.checkpoints.forEach((x, index) => drawCheckpoint(x - camera, index <= checkpointIndex))
 
       coins.forEach((coin) => {
         if (coin.got) return
@@ -834,16 +838,13 @@ export function Jogo() {
         context.fillStyle = '#fff'
         context.font = '700 42px Outfit, sans-serif'
         context.textAlign = 'center'
-        if (continueWait) {
-          context.fillText('As 3 vidas acabaram.', VIEW_W / 2, VIEW_H / 2 - 16)
+        if (waiting) {
+          const resumeLabel = checkpointIndex >= 0 ? 'Voe do checkpoint' : 'Recomece o voo'
+          context.fillText(resumeLabel, VIEW_W / 2, VIEW_H / 2)
           context.font = '700 22px Outfit, sans-serif'
-          context.fillText('10 moedas para continuar ou volte ao início.', VIEW_W / 2, VIEW_H / 2 + 28)
+          context.fillText('Espaço ou toque em Pular para continuar', VIEW_W / 2, VIEW_H / 2 + 42)
         } else {
-          context.fillText(won ? 'A JUNA chegou!' : waiting ? status : level.name, VIEW_W / 2, VIEW_H / 2)
-          if (waiting) {
-            context.font = '700 22px Outfit, sans-serif'
-            context.fillText('Espaço ou Tentar de novo', VIEW_W / 2, VIEW_H / 2 + 42)
-          }
+          context.fillText(won ? 'A JUNA chegou!' : level.name, VIEW_W / 2, VIEW_H / 2)
         }
       }
     }
@@ -877,7 +878,7 @@ export function Jogo() {
       }
       event.preventDefault()
       if (down && !event.repeat) audio.unlock()
-      if (down && waiting && !continueWait && name === 'jump' && !event.repeat) retry.current = true
+      if (down && waiting && name === 'jump' && !event.repeat) retry.current = true
       keys.current[name] = down
     }
     const down = (event) => onKey(event, true)
@@ -969,16 +970,10 @@ export function Jogo() {
 
   function hold(name, pressed) {
     keys.current[name] = pressed
-    if (!pressed && name === 'jump') keys.current.jumpUsed = false
-  }
-
-  async function payContinue() {
-    if (payingLives.current) return
-    payingLives.current = true
-    const ok = await spendRef.current(10)
-    payingLives.current = false
-    if (ok) paidLives.current = true
-    else if (saldoRef.current < 10) brokeLives.current = true
+    if (name === 'jump') {
+      if (!pressed) keys.current.jumpUsed = false
+      else if (hud.waiting) retry.current = true
+    }
   }
 
   return (
@@ -988,21 +983,22 @@ export function Jogo() {
         <h1>JUNA Run</h1>
         <details className="jogo-rules">
           <summary>Como jogar</summary>
-          <p>Nove fases, 60 segundos em cada. Nas fases 4 a 6, toque em Pular para bater a asa. Nas fases 7 a 9, segure Pular para saltar mais alto sobre obstáculos e vãos. Sem vidas: 10 moedas para continuar ou volte ao início.</p>
+          <p>Nove fases de 60 segundos. Toque em Pular para voar nas fases 4 a 6. Nas últimas três, segure Pular para saltar obstáculos e vãos. Ao cair, volte ao último checkpoint da fase ou ao começo dela. Se as vidas acabarem, elas se renovam sem gastar moedas.</p>
         </details>
         <p className="jogo-lead jogo-lead--desktop">Nove fases de 60 segundos. Bata a asa nas fases 4 a 6. Depois, pule cactos, troncos, cristais e vãos no deserto, na floresta e no gelo. Bater ou cair custa um coração.</p>
       </header>
       <div className="jogo-hud">
-        <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
+        <span>
+          Fase {hud.phase}/{hud.phases} · {hud.name}
+          {hud.checkpoint > 0 ? ` · Checkpoint ${hud.checkpoint}/${hud.checkpoints}` : ''}
+        </span>
         <span>Moedas {hud.coins}/{hud.total}</span>
         <span>{hud.status}</span>
         <button type="button" className="jogo-sound" aria-pressed={soundEnabled} onClick={toggleSound}>
           Som <small aria-hidden="true">· {soundEnabled ? 'ligado' : 'desligado'}</small>
         </button>
-        {hud.continueWait ? null : <button type="button" onClick={() => { reset.current = true }}>De novo</button>}
-        {hud.continueWait ? <button type="button" onClick={() => { payContinue() }}>Pagar 10 moedas</button> : null}
-        {hud.continueWait ? <button type="button" onClick={() => { giveUpContinue.current = true }}>Voltar ao início</button> : null}
-        {hud.waiting && !hud.continueWait ? <button type="button" onClick={() => { retry.current = true }}>Tentar de novo</button> : null}
+        <button type="button" onClick={() => { reset.current = true }}>Voltar à fase 1</button>
+        {hud.waiting ? <button type="button" onClick={() => { unlockAudio(); retry.current = true }}>Continuar</button> : null}
       </div>
       <div className="jogo-stage" onPointerDown={unlockAudio} onPointerUp={unlockAudio}>
         <canvas
@@ -1020,7 +1016,7 @@ export function Jogo() {
         <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
         <button type="button" className="is-jump" aria-label="Pular" onPointerDown={() => hold('jump', true)} onPointerUp={() => hold('jump', false)} onPointerLeave={() => hold('jump', false)}>Pular</button>
       </div>
-      <p className="jogo-help">Use setas ou WASD. No chão, segure Espaço para pular mais alto e use a seta para baixo para rastejar. No céu, toque, Espaço ou seta para cima bate a asa. Sem vidas, pague 10 moedas para continuar ou volte ao início.</p>
+      <p className="jogo-help">Use setas ou WASD. Segure Espaço para pular mais alto. No céu, toque, Espaço ou seta para cima bate a asa. Ao perder as três vidas, recupere os corações no último checkpoint ou no começo da fase atual, sem gastar moedas.</p>
     </main>
   )
 }

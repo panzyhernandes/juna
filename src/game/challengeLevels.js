@@ -30,6 +30,7 @@ export const CHALLENGE_LEVELS = [
     pit: '#703a44',
     hazardMessage: 'Espinhos do cacto! Pule por cima.',
     coyoteFrames: 5,
+    checkpoints: [2475, 4050],
     platforms: [
       ground(0, 620), ground(755, 605), ground(1505, 720),
       ground(2375, 645), ground(3175, 605), ground(3940, 670),
@@ -63,6 +64,7 @@ export const CHALLENGE_LEVELS = [
     pit: '#234d51',
     hazardMessage: 'Tronco com espinhos! Segure Pular para saltar mais alto.',
     coyoteFrames: 4,
+    checkpoints: [2460, 4215],
     platforms: [
       ground(0, 575), ground(731, 610), ground(1595, 640),
       ground(2395, 680), ground(3335, 610), ground(4110, 670),
@@ -101,6 +103,7 @@ export const CHALLENGE_LEVELS = [
     hazardMessage: 'Cristais de gelo! Acerte o salto sem perder o embalo.',
     groundFriction: 0.94,
     coyoteFrames: 3,
+    checkpoints: [2385, 4050],
     platforms: [
       ground(0, 555), ground(715, 590), ground(1475, 650),
       ground(2295, 630), ground(3200, 590), ground(3960, 710),
