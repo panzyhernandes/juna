@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { api } from '../api'
 import { cutById, formatCoins, hairById, lensById, wardrobeById } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
 import { AvatarBuilder } from '../components/AvatarBuilder'
+import { AvatarPreview } from '../components/AvatarPreview'
+import { outfitReady, renderOutfitToDataUrl } from '../utils/avatarRender'
 import { HairSwatch } from '../components/HairSwatch'
 import { LensGraphic } from '../components/LensGraphic'
 
@@ -24,30 +26,6 @@ function initial(name) {
   return (name || 'J').trim().charAt(0).toUpperCase()
 }
 
-function readImage(file, maxSide = 1200) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const img = new Image()
-      img.onload = () => {
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height))
-        const width = Math.max(1, Math.round(img.width * scale))
-        const height = Math.max(1, Math.round(img.height * scale))
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const context = canvas.getContext('2d')
-        context.drawImage(img, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/jpeg', 0.82))
-      }
-      img.onerror = () => reject(new Error('Não deu para ler essa foto.'))
-      img.src = String(reader.result)
-    }
-    reader.onerror = () => reject(new Error('Não deu para ler essa foto.'))
-    reader.readAsDataURL(file)
-  })
-}
-
 export function Perfil() {
   const { user, saldo, purchases, logout, loadPurchases, refreshUser } = useCart()
   const [tab, setTab] = useState('posts')
@@ -55,16 +33,11 @@ export function Perfil() {
   const [editing, setEditing] = useState(false)
   const [draftName, setDraftName] = useState('')
   const [draftBio, setDraftBio] = useState('')
-  const [draftAvatar, setDraftAvatar] = useState('')
   const [postCaption, setPostCaption] = useState('')
-  const [postImage, setPostImage] = useState('')
   const [activePost, setActivePost] = useState(null)
   const [editCaption, setEditCaption] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const avatarInput = useRef(null)
-  const postInput = useRef(null)
-
   useEffect(() => {
     if (!user) return undefined
     loadPurchases().catch(() => setError('Não deu para carregar a coleção.'))
@@ -78,7 +51,6 @@ export function Perfil() {
     if (!user) return
     setDraftName(user.name)
     setDraftBio(user.bio || '')
-    setDraftAvatar(user.avatar || '')
   }, [user])
 
   const collection = useMemo(() => ownedItems(purchases), [purchases])
@@ -108,8 +80,7 @@ export function Perfil() {
     try {
       await refreshUser({
         name: draftName.trim(),
-        bio: draftBio.trim(),
-        avatar: draftAvatar
+        bio: draftBio.trim()
       })
       setEditing(false)
     } catch (err) {
@@ -119,71 +90,23 @@ export function Perfil() {
     }
   }
 
-  async function removeAvatar() {
-    setDraftAvatar('')
-    if (!editing) {
-      setBusy(true)
-      setError('')
-      try {
-        await refreshUser({ avatar: '' })
-      } catch (err) {
-        setError(err.message)
-      } finally {
-        setBusy(false)
-      }
-    }
-  }
-
-  async function onAvatarFile(event) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    setBusy(true)
-    setError('')
-    try {
-      const data = await readImage(file, 640)
-      setDraftAvatar(data)
-      if (!editing) {
-        await refreshUser({ avatar: data })
-      }
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function onPostFile(event) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    setBusy(true)
-    setError('')
-    try {
-      setPostImage(await readImage(file, 1400))
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function publishPost(event) {
     event.preventDefault()
-    if (!postImage) {
-      setError('Escolha uma foto para publicar.')
+    if (!outfitReady(user.avatar_outfit)) {
+      setError('Monte e salve seu avatar na aba Avatar antes de publicar.')
+      setTab('avatar')
       return
     }
     setBusy(true)
     setError('')
     try {
+      const image = await renderOutfitToDataUrl(user.avatar_outfit)
       const created = await api('/profile/posts', {
         method: 'POST',
-        body: { image: postImage, caption: postCaption.trim() }
+        body: { image, caption: postCaption.trim() }
       })
       setPosts((current) => [created, ...(current || [])])
       setPostCaption('')
-      setPostImage('')
       setTab('posts')
     } catch (err) {
       setError(err.message)
@@ -226,21 +149,15 @@ export function Perfil() {
     }
   }
 
-  const avatar = editing ? draftAvatar : (user.avatar || draftAvatar)
+  const outfit = user.avatar_outfit
 
   return (
     <main className="perfil">
       <p className="eyebrow">PERFIL</p>
       <header className="perfil-header">
-        <button
-          type="button"
-          className="perfil-avatar"
-          onClick={() => avatarInput.current?.click()}
-          aria-label="Trocar foto do perfil"
-        >
-          {avatar ? <img src={avatar} alt="" /> : <span>{initial(user.name)}</span>}
-        </button>
-        <input ref={avatarInput} type="file" accept="image/*" hidden onChange={onAvatarFile} />
+        <div className="perfil-avatar" aria-hidden>
+          {outfitReady(outfit) ? <AvatarPreview outfit={outfit} /> : <span>{initial(user.name)}</span>}
+        </div>
         <div className="perfil-meta">
           <div className="perfil-title-row">
             <h1>{user.name}</h1>
@@ -257,7 +174,9 @@ export function Perfil() {
           <p className="perfil-bio">{user.bio?.trim() || 'Conte quem você é, seus animes favoritos e como usa as lentes.'}</p>
           <div className="perfil-actions">
             <button type="button" className="ghost-button" onClick={logout}>Sair</button>
-            {avatar ? <button type="button" className="perfil-link" onClick={removeAvatar}>Remover foto</button> : null}
+            <button type="button" className="perfil-link" onClick={() => setTab('avatar')}>
+              {outfitReady(outfit) ? 'Editar avatar' : 'Criar avatar'}
+            </button>
           </div>
         </div>
       </header>
@@ -292,10 +211,13 @@ export function Perfil() {
       {tab === 'posts' ? (
         <section className="perfil-panel">
           <form className="perfil-compose" onSubmit={publishPost}>
-            <button type="button" className="perfil-upload" onClick={() => postInput.current?.click()}>
-              {postImage ? <img src={postImage} alt="" /> : 'Escolher foto'}
-            </button>
-            <input ref={postInput} type="file" accept="image/*" hidden onChange={onPostFile} />
+            <div className="perfil-compose-avatar">
+              {outfitReady(outfit) ? (
+                <AvatarPreview outfit={outfit} />
+              ) : (
+                <p className="perfil-lead">Salve um avatar na aba Avatar para publicar aqui.</p>
+              )}
+            </div>
             <label>
               Legenda
               <textarea
@@ -306,12 +228,14 @@ export function Perfil() {
                 placeholder="Escreva sobre o look, o cosplay ou o dia."
               />
             </label>
-            <button className="primary-button" type="submit" disabled={busy}>{busy ? 'Publicando…' : 'Publicar'}</button>
+            <button className="primary-button" type="submit" disabled={busy || !outfitReady(outfit)}>
+              {busy ? 'Publicando…' : 'Publicar avatar'}
+            </button>
           </form>
           {posts === null ? (
             <p className="perfil-lead">Carregando as publicações.</p>
           ) : posts.length === 0 ? (
-            <p className="perfil-lead">Nenhuma foto ainda. Publique o primeiro look da JUNA.</p>
+            <p className="perfil-lead">Nenhuma publicação ainda. Publique seu avatar.</p>
           ) : (
             <div className="perfil-grid">
               {posts.map((post) => (
@@ -402,7 +326,7 @@ export function Perfil() {
               </label>
               <div className="perfil-modal-actions">
                 <button className="primary-button" type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar texto'}</button>
-                <button type="button" className="ghost-button" onClick={removePost} disabled={busy}>Apagar foto</button>
+                <button type="button" className="ghost-button" onClick={removePost} disabled={busy}>Apagar publicação</button>
                 <button type="button" className="perfil-link" onClick={() => setActivePost(null)}>Fechar</button>
               </div>
             </form>
