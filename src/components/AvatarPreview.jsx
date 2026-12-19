@@ -93,6 +93,8 @@ function layerPlacement(layout, img, bounds) {
     y = H * layout.cy - h / 2
   }
 
+  if (layout.nudgeY) y += H * layout.nudgeY
+
   return { x, y, w, h }
 }
 
