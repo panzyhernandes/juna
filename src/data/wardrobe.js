@@ -207,10 +207,9 @@ export const AVATAR_BOTTOM_LAYOUT = {
 export const AVATAR_PIECE_LAYOUT = {
   'top-03': {
     cx: 0.5,
-    shoulderY: avatarStageY(0.32),
-    shoulderBand: 0.1,
-    nudgeY: 0.03,
-    w: 0.55
+    waistY: avatarStageY(0.414),
+    waistBand: 0.66,
+    w: 0.511
   },
   'shorts-01': {
     cx: 0.5,
