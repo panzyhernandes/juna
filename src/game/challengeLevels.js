@@ -18,7 +18,7 @@ export const CHALLENGE_LEVELS = [
   {
     name: 'O deserto',
     theme: 'desert',
-    blurb: 'Fase 7. Pule os cactos e atravesse os vãos na areia.',
+    blurb: 'Pule os cactos e atravesse os vãos na areia.',
     sky: ['#ffb56d', '#fff1be'],
     hill: '#dfa15e',
     cloud: 'rgba(255, 247, 215, .72)',
@@ -52,7 +52,7 @@ export const CHALLENGE_LEVELS = [
   {
     name: 'A floresta',
     theme: 'forest',
-    blurb: 'Fase 8. Pule troncos e use as plataformas sobre os vãos.',
+    blurb: 'Pule troncos e use as plataformas sobre os vãos.',
     sky: ['#82cdb4', '#edf5bc'],
     hill: '#74ad86',
     cloud: 'rgba(235, 254, 226, .67)',
@@ -90,7 +90,7 @@ export const CHALLENGE_LEVELS = [
   {
     name: 'O gelo',
     theme: 'ice',
-    blurb: 'Fase 9. Gelo escorregadio! Controle o embalo e pule os cristais.',
+    blurb: 'Gelo escorregadio! Controle o embalo e pule os cristais.',
     sky: ['#aebff8', '#edfaff'],
     hill: '#93bee7',
     cloud: 'rgba(255, 255, 255, .87)',

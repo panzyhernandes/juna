@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import { accessSync } from 'node:fs'
+import test from 'node:test'
+import { GROUND } from './challengeLevels.js'
+import { CHRISTMAS_LEVELS } from './christmasLevels.js'
+
+test('Christmas maps introduce the village, train valley and lighthouse in order', () => {
+  assert.deepEqual(CHRISTMAS_LEVELS.map(({ name }) => name), [
+    'Vila Natalina', 'Vale do Trem de Natal', 'Farol da Aurora'
+  ])
+})
+
+for (const level of CHRISTMAS_LEVELS) {
+  test(`${level.name} has clear respawns, grounded obstacles and a reachable finish`, () => {
+    const [floor, ...solids] = level.platforms
+    const hazards = level.hazards ?? []
+    const obstacles = [...solids, ...hazards]
+    assert.equal(floor.y, GROUND)
+    assert.equal(floor.x, 0)
+    assert.ok(floor.w >= level.end && level.flagX < level.end)
+
+    for (const x of [120, ...level.checkpoints, level.flagX]) {
+      assert.ok(x > 20 && x < level.end - 20)
+      assert.ok(obstacles.every(({ sprite }) => x + 20 < sprite.x || x - 20 > sprite.x + sprite.w))
+    }
+
+    for (const obstacle of obstacles) {
+      const { sprite } = obstacle
+      const collision = obstacle.hitbox ?? obstacle
+      assert.ok(Math.abs(sprite.y + sprite.h - GROUND) < 0.001)
+      assert.ok(collision.x >= sprite.x && collision.x + collision.w <= sprite.x + sprite.w)
+      assert.ok(collision.y >= sprite.y && collision.y + collision.h <= GROUND)
+    }
+  })
+
+  test(`${level.name} references existing backgrounds and individual sprites`, () => {
+    const obstacles = [...level.platforms.filter(({ sprite }) => sprite), ...(level.hazards ?? [])]
+    for (const src of [level.background, ...obstacles.map(({ sprite }) => sprite.src)]) {
+      accessSync(new URL(`../../public${src}`, import.meta.url))
+    }
+  })
+}

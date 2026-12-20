@@ -4,6 +4,8 @@ import { VirtualJoystick } from '../components/game/VirtualJoystick'
 import { GameResults } from '../components/game/GameResults'
 import { CHALLENGE_LEVELS, GROUND, ground, platform as step } from '../game/challengeLevels'
 import { drawChallengeObstacle, drawChallengeScenery } from '../game/challengeScenery'
+import { CHRISTMAS_LEVELS } from '../game/christmasLevels'
+import { drawChristmasBackground, drawChristmasObstacle, preloadChristmasScenery } from '../game/christmasScenery'
 import { createGameInput, groundVelocity, touchAction } from '../game/gameInput'
 import { useGameFullscreen } from '../game/useGameFullscreen'
 import { createGameAudio, readSoundPreference, saveSoundPreference } from '../utils/gameAudio'
@@ -35,9 +37,10 @@ function flightCoins(count, start, gap, base, amp, freq) {
 }
 
 const LEVELS = [
+  ...CHRISTMAS_LEVELS,
   {
     name: 'O dia',
-    blurb: 'Fase 1. Corre até a bandeira.',
+    blurb: 'Corre até a bandeira.',
     sky: ['#d9ecff', '#f7e7ff'],
     hill: '#f3b3d8',
     cloud: 'rgba(255, 255, 255, .85)',
@@ -88,7 +91,7 @@ const LEVELS = [
   },
   {
     name: 'A noite',
-    blurb: 'Fase 2, a noite. Outro céu, outra bandeira.',
+    blurb: 'Outro céu, outra bandeira.',
     sky: ['#071426', '#24143a'],
     hill: '#12304a',
     cloud: 'rgba(170, 230, 255, .35)',
@@ -140,7 +143,7 @@ const LEVELS = [
   },
   {
     name: 'O pôr do sol',
-    blurb: 'Fase 3. Cruze o pôr do sol até a bandeira.',
+    blurb: 'Cruze o pôr do sol até a bandeira.',
     sky: ['#4a1d3a', '#ff9a6a'],
     hill: '#8a3058',
     cloud: 'rgba(255, 214, 160, .45)',
@@ -190,7 +193,7 @@ const LEVELS = [
   {
     name: 'O céu',
     fly: true,
-    blurb: 'Fase 4. Toque para bater a asa. A JUNA avança sozinha.',
+    blurb: 'Toque para bater a asa. A JUNA avança sozinha.',
     speed: 2.8,
     gravity: 0.34,
     flap: -6.6,
@@ -212,7 +215,7 @@ const LEVELS = [
   {
     name: 'As nuvens',
     fly: true,
-    blurb: 'Fase 5, a noite. Bata a asa no ritmo das moedas.',
+    blurb: 'Bata a asa no ritmo das moedas.',
     speed: 3.3,
     gravity: 0.4,
     flap: -7,
@@ -234,7 +237,7 @@ const LEVELS = [
   {
     name: 'O vento',
     fly: true,
-    blurb: 'Fase 6. Último voo antes dos desafios em terra.',
+    blurb: 'Último voo antes dos desafios em terra.',
     speed: 3.8,
     gravity: 0.46,
     flap: -7.4,
@@ -391,6 +394,8 @@ export function Jogo() {
       })
     }
 
+    preloadChristmasScenery(level)
+    preloadChristmasScenery(LEVELS[1])
     publish()
     resetTimer()
 
@@ -412,6 +417,7 @@ export function Jogo() {
       levelIndex = index
       if (Boolean(level.fly) !== Boolean(LEVELS[index].fly)) input.clear()
       level = LEVELS[index]
+      preloadChristmasScenery(LEVELS[index + 1])
       coins = makeCoins(level)
       checkpointIndex = -1
       status = level.blurb
@@ -765,47 +771,56 @@ export function Jogo() {
       context.clip()
       const camera = Math.max(0, Math.min(player.x - 280, level.end - VIEW_W))
 
-      const sky = context.createLinearGradient(0, 0, 0, VIEW_H)
-      sky.addColorStop(0, level.sky[0])
-      sky.addColorStop(1, level.sky[1])
-      context.fillStyle = sky
-      context.fillRect(0, 0, VIEW_W, VIEW_H)
+      if (!level.background || !drawChristmasBackground(context, level.background, VIEW_W, VIEW_H)) {
+        const sky = context.createLinearGradient(0, 0, 0, VIEW_H)
+        sky.addColorStop(0, level.sky[0])
+        sky.addColorStop(1, level.sky[1])
+        context.fillStyle = sky
+        context.fillRect(0, 0, VIEW_W, VIEW_H)
 
-      context.fillStyle = level.cloud
-      for (let x = 40; x < level.end; x += 520) {
-        const drift = (x / 520) % 3
-        context.beginPath()
-        context.ellipse(x - camera * 0.35, 62 + drift * 26, 78 + (x % 40), 28, 0, 0, Math.PI * 2)
-        context.fill()
-      }
-
-      context.fillStyle = level.hill
-      for (let x = 0; x < level.end; x += 640) {
-        context.beginPath()
-        context.ellipse(x - camera * 0.55 + 280, level.fly ? 520 : 450, 300, 150, 0, Math.PI, 0)
-        context.fill()
-      }
-
-      if (level.fly) {
         context.fillStyle = level.cloud
-        for (let x = 120; x < level.end; x += 360) {
-          const band = (x / 360) % 4
+        for (let x = 40; x < level.end; x += 520) {
+          const drift = (x / 520) % 3
           context.beginPath()
-          context.ellipse(x - camera * 0.8, 70 + band * 95, 100, 24, 0, 0, Math.PI * 2)
+          context.ellipse(x - camera * 0.35, 62 + drift * 26, 78 + (x % 40), 28, 0, 0, Math.PI * 2)
           context.fill()
         }
+
+        context.fillStyle = level.hill
+        for (let x = 0; x < level.end; x += 640) {
+          context.beginPath()
+          context.ellipse(x - camera * 0.55 + 280, level.fly ? 520 : 450, 300, 150, 0, Math.PI, 0)
+          context.fill()
+        }
+
+        if (level.fly) {
+          context.fillStyle = level.cloud
+          for (let x = 120; x < level.end; x += 360) {
+            const band = (x / 360) % 4
+            context.beginPath()
+            context.ellipse(x - camera * 0.8, 70 + band * 95, 100, 24, 0, 0, Math.PI * 2)
+            context.fill()
+          }
+        }
+        if (level.theme) drawChallengeScenery(context, level, camera, VIEW_W, VIEW_H, clock)
       }
-      if (level.theme) drawChallengeScenery(context, level, camera, VIEW_W, VIEW_H, clock)
 
       level.platforms.forEach((platform) => {
+        if (platform.sprite) {
+          drawChristmasObstacle(context, platform, camera, VIEW_W)
+          return
+        }
         const x = platform.x - camera
         context.fillStyle = platform.oneWay ? level.brick : level.dirt
         context.fillRect(x, platform.y, platform.w, platform.h)
         context.fillStyle = platform.oneWay ? level.brickTop : level.grass
-        context.fillRect(x, platform.y, platform.w, platform.oneWay ? 8 : 16)
+        context.fillRect(x, platform.y, platform.w, platform.oneWay ? 8 : (level.surfaceDepth ?? 16))
       })
 
-      level.hazards?.forEach((hazard) => drawChallengeObstacle(context, level.theme, hazard, camera, VIEW_W))
+      level.hazards?.forEach((hazard) => {
+        if (hazard.sprite) drawChristmasObstacle(context, hazard, camera, VIEW_W)
+        else drawChallengeObstacle(context, level.theme, hazard, camera, VIEW_W)
+      })
       level.checkpoints.forEach((x, index) => drawCheckpoint(x - camera, index <= checkpointIndex))
 
       coins.forEach((coin) => {
