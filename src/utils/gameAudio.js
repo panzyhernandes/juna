@@ -1,4 +1,4 @@
-import { renderChristmasMusic } from './christmasMusic.js'
+import { loadChristmasMusic } from './christmasMusic.js'
 
 const STORAGE_KEY = 'juna-game-sound'
 const VOLUME = 0.32
@@ -38,7 +38,7 @@ export function createGameAudio(initiallyEnabled) {
   let christmasMusic = false
   let musicPaused = false
   let musicBuffer
-  let musicLoading = false
+  let musicRequest
   let musicPlayback
   let musicOffset = 0
 
@@ -62,14 +62,16 @@ export function createGameAudio(initiallyEnabled) {
       stopMusic()
       return
     }
-    if (context?.state !== 'running' || musicPlayback || musicLoading) return
+    if (context?.state !== 'running' || musicPlayback || musicRequest) return
     if (musicBuffer === undefined) {
-      musicLoading = true
-      renderChristmasMusic()
+      const request = new AbortController()
+      musicRequest = request
+      loadChristmasMusic(context, request.signal)
         .catch(() => null)
         .then((buffer) => {
+          if (request.signal.aborted) return
           musicBuffer = buffer
-          musicLoading = false
+          musicRequest = null
           syncMusic()
         })
       return
@@ -174,6 +176,9 @@ export function createGameAudio(initiallyEnabled) {
 
   function dispose() {
     stopMusic()
+    musicRequest?.abort()
+    musicRequest = null
+    musicBuffer = null
     if (context) {
       context.onstatechange = null
       context.close().catch(() => {})
