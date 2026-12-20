@@ -2378,100 +2378,62 @@ body.cart-open { overflow: hidden; }
   font-size: clamp(32px, 10vw, 46px);
 }
 
-.jogo-lead,
-.jogo-help {
-  margin: 0 auto;
-  max-width: 700px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.jogo-lead--desktop { display: none; }
-
-.jogo-rules {
-  margin: 10px auto 0;
-  max-width: 420px;
-  text-align: left;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  background: #fff;
-  padding: 8px 12px;
-}
-
-.jogo-rules summary {
-  font-weight: 800;
-  cursor: pointer;
-  list-style: none;
-}
-
-.jogo-rules summary::-webkit-details-marker { display: none; }
-
-.jogo-rules p {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
 .jogo-playfield {
   margin: 12px auto 0;
   color: var(--ink);
 }
 
-.jogo-toolbar,
-.jogo-hud,
-.jogo-actions {
+.jogo-toolbar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
   justify-content: center;
-}
-
-.jogo-toolbar {
+  align-items: center;
   gap: 8px 16px;
-  margin-bottom: 10px;
-}
-
-.jogo-hud {
+  margin-bottom: 6px;
   font-size: 13px;
   font-weight: 700;
 }
 
-.jogo-hud span {
-  padding: 4px 8px;
-  border-radius: 999px;
+.jogo-options summary,
+.jogo-toolbar button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: #fff;
-  border: 2px solid var(--line);
-}
-
-.jogo-actions button,
-.jogo-pad button {
-  border: 3px solid var(--ink);
-  background: #fff;
-  border-radius: 999px;
-  font: 700 15px Outfit, sans-serif;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
-  box-shadow: 3px 3px 0 var(--ink);
   touch-action: manipulation;
 }
 
-.jogo-actions button {
-  min-height: 44px;
-  padding: 6px 10px;
-  font-size: 13px;
+.jogo-options summary {
+  align-content: center;
+  text-align: left;
 }
 
-.jogo-actions .jogo-expand,
-.jogo-actions button[aria-pressed="true"] {
-  background: var(--yellow);
+.jogo-menu {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 4px) auto auto 50%;
+  transform: translateX(-50%);
+  display: grid;
+  width: min(230px, calc(100vw - 32px));
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+  text-align: left;
 }
 
-.jogo-rotate {
-  display: none;
-  margin: 0 0 8px;
-  font-size: 13px;
+.jogo-menu p {
+  margin: 0;
+  padding: 0 4px;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .jogo-board {
@@ -2500,6 +2462,66 @@ body.cart-open { overflow: hidden; }
   touch-action: none;
 }
 
+.jogo-corner,
+.jogo-expand {
+  position: absolute;
+  z-index: 2;
+  right: 6px;
+}
+
+.jogo-corner {
+  top: 6px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.jogo-coins,
+.jogo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.jogo-coins {
+  gap: 3px;
+  min-width: 44px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.jogo-coins svg { width: 16px; }
+
+.jogo-icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.jogo-icon[aria-pressed="true"] { background: var(--yellow); }
+
+.jogo-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.jogo-expand { bottom: 6px; }
+
 .jogo-pad {
   display: flex;
   justify-content: space-between;
@@ -2526,6 +2548,12 @@ body.cart-open { overflow: hidden; }
 }
 
 .jogo-pad button {
+  border: 3px solid var(--ink);
+  background: #fff;
+  border-radius: 999px;
+  font: 700 15px Outfit, sans-serif;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
   pointer-events: auto;
   min-width: 50px;
   min-height: 50px;
@@ -2580,17 +2608,14 @@ body.cart-open { overflow: hidden; }
 .jogo-touch-down { grid-area: 2 / 1 / 3 / 3; }
 .is-flight .jogo-touch-hints span { grid-area: 2 / 1 / 3 / -1; }
 
-.jogo-status {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-  min-height: 1.4em;
-}
-
-.jogo-help {
-  display: none;
-  margin-top: 12px;
-  font-size: 14px;
+.jogo-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 959px) {
@@ -2598,18 +2623,10 @@ body.cart-open { overflow: hidden; }
     padding-top: 10px;
   }
 
-  .jogo-intro {
-    margin-bottom: 4px;
-  }
-
   .jogo-pad button {
     min-width: 56px;
     min-height: 56px;
   }
-}
-
-@media (orientation: portrait) and (any-pointer: coarse) {
-  .jogo-rotate { display: block; }
 }
 
 @media (orientation: landscape) and (max-height: 600px) and (any-pointer: coarse),
@@ -2619,8 +2636,7 @@ body.cart-open { overflow: hidden; }
   }
 
   body:has(.jogo) .mobile-dock,
-  .jogo .jogo-intro,
-  .jogo .jogo-help {
+  .jogo .jogo-title {
     display: none;
   }
 
@@ -2637,7 +2653,7 @@ body.cart-open { overflow: hidden; }
   .jogo-stage { aspect-ratio: auto; height: max(115px, calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
   .jogo-pad {
     position: absolute;
-    inset: auto 8px 8px;
+    inset: auto 62px 8px 8px;
     padding: 0;
   }
   .jogo-pad.has-joystick {
@@ -2648,7 +2664,6 @@ body.cart-open { overflow: hidden; }
   .jogo-pad .juna-stick {
     width: min(var(--juna-stick-size), max(64px, 24dvh));
   }
-  .jogo-status { margin-top: 6px; }
 }
 
 html:has(body.jogo-fullscreen-open),
@@ -2696,24 +2711,16 @@ body.jogo-fullscreen-open .jogo > :not(.jogo-playfield) {
 @media (orientation: portrait) {
   .jogo-playfield.is-expanded .jogo-board {
     flex: 0 0 auto;
-    margin-top: auto;
+    margin-block: auto;
   }
 
   .is-expanded .jogo-stage {
     flex: none;
     aspect-ratio: 16 / 9;
   }
-
-  .is-expanded .jogo-status { margin-bottom: auto; }
 }
 
 @media (min-width: 960px) {
-  .jogo-rules { display: none; }
-
-  .jogo-lead--desktop { display: block; }
-
-  .jogo-help { display: block; }
-
   @media (min-height: 601px) {
     .jogo {
       padding: 28px 5vw 70px;

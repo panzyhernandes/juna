@@ -303,9 +303,7 @@ export function Jogo() {
   const retry = useRef(false)
   const { saldo, earn } = useCart()
   const earnRef = useRef(earn)
-  const saldoRef = useRef(saldo)
   earnRef.current = earn
-  saldoRef.current = saldo
   const [soundEnabled, setSoundEnabled] = useState(readSoundPreference)
   const [hud, setHud] = useState({
     phase: 1,
@@ -684,7 +682,6 @@ export function Jogo() {
       const ink = darkSky() ? '#fff' : '#17151f'
       for (let index = 0; index < 3; index += 1) drawHeart(28 + index * 26, 34, index < lives)
       drawHudText(String(timeLeft), VIEW_W / 2, 40, 'center', 28, timeLeft <= 10 ? '#ff4d8d' : ink)
-      drawHudText(`${saldoRef.current} moedas`, VIEW_W - 22, 38, 'right', 20, ink)
     }
 
     function drawCheckpoint(x, active) {
@@ -1064,47 +1061,38 @@ export function Jogo() {
 
   function changeLayout(event, change) {
     input.clear()
+    const options = event.currentTarget.closest('details')
+    if (options) options.open = false
     change()
-    if (event.detail !== 0) {
+    if (options || event.detail !== 0) {
       canvasRef.current?.focus({ preventScroll: true })
     }
   }
 
   return (
     <main className="jogo">
-      <header className="jogo-intro">
-        <p className="eyebrow">JOGO</p>
-        <h1>JUNA Run</h1>
-        <details className="jogo-rules">
-          <summary>Como jogar</summary>
-          <p>Use o joystick à esquerda para andar e incline para baixo para agachar. Toque em Pular à direita. Você também pode trocar para Botões ou Toques.</p>
-          <p>Nove fases de 60 segundos. Toque em Pular para voar nas fases 4 a 6. Nas últimas três, segure Pular para saltar obstáculos e vãos. Ao cair, volte ao último checkpoint da fase ou ao começo dela. Se as vidas acabarem, elas se renovam sem gastar moedas.</p>
-        </details>
-        <p className="jogo-lead jogo-lead--desktop">Nove fases de 60 segundos. Bata a asa nas fases 4 a 6. Depois, pule cactos, troncos, cristais e vãos no deserto, na floresta e no gelo. Bater ou cair custa um coração.</p>
-      </header>
+      <h1 className="jogo-title">JUNA Run</h1>
       <div
         ref={playfieldRef}
         className={`jogo-playfield${expanded ? ' is-expanded' : ''}${hud.fly ? ' is-flight' : ''}`}
       >
         <div className="jogo-toolbar">
-          <div className="jogo-hud">
-            <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
-            <span>Moedas {hud.coins}/{hud.total}</span>
-            {hud.checkpoint > 0 ? <span>Checkpoint {hud.checkpoint}/{hud.checkpoints}</span> : null}
-          </div>
-          <div className="jogo-actions">
-            <button type="button" className="jogo-expand" onClick={(event) => changeLayout(event, toggleFullscreen)}>
-              {expanded ? 'Sair da tela inteira' : 'Tela inteira'}
-            </button>
-            <button type="button" onClick={(event) => changeLayout(event, () => setControl((current) => (current + 1) % CONTROL_MODES.length))}>
-              Controle: {CONTROL_MODES[control]}
-            </button>
-            <button type="button" aria-pressed={soundEnabled} onClick={toggleSound}>Som</button>
-            <button type="button" aria-label="Voltar à fase 1" onClick={(event) => changeLayout(event, () => { reset.current = true })}>Fase 1 ↺</button>
-            {hud.waiting ? <button type="button" onClick={(event) => changeLayout(event, () => { unlockAudio(); retry.current = true })}>Continuar</button> : null}
-          </div>
+          <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
+          {hud.waiting && (
+            <button type="button" onClick={(event) => changeLayout(event, () => { unlockAudio(); retry.current = true })}>Continuar</button>
+          )}
+          <details className="jogo-options">
+            <summary>Opções</summary>
+            <div className="jogo-menu">
+              <button type="button" onClick={(event) => changeLayout(event, () => setControl((current) => (current + 1) % CONTROL_MODES.length))}>
+                Controle: {CONTROL_MODES[control]}
+              </button>
+              <button type="button" onClick={(event) => changeLayout(event, () => { reset.current = true })}>Voltar à fase 1</button>
+              <p>Moedas na fase: {hud.coins}/{hud.total}{hud.checkpoint > 0 ? ` · Checkpoint ${hud.checkpoint}/${hud.checkpoints}` : ''}</p>
+              <p>Joystick ou setas para mover. Segure Pular ou Espaço para saltar mais alto. No voo, toque para bater a asa.</p>
+            </div>
+          </details>
         </div>
-        <p className="jogo-rotate">Vire o celular de lado para ter mais espaço.</p>
         <div className="jogo-board">
           <div className="jogo-stage">
             <canvas
@@ -1131,6 +1119,39 @@ export function Jogo() {
                 </>}
               </div>
             </>}
+            <div className="jogo-corner">
+              <span className="jogo-coins">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="#ffe14a" stroke="currentColor" strokeWidth="2" />
+                  <path d="M12 8v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+                <span className="jogo-sr-only">Saldo de </span>{saldo}<span className="jogo-sr-only"> moedas</span>
+              </span>
+              <button
+                type="button"
+                className="jogo-icon"
+                aria-label="Som do jogo"
+                aria-pressed={soundEnabled}
+                title={soundEnabled ? 'Desligar som' : 'Ligar som'}
+                onClick={toggleSound}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4z" />
+                  {soundEnabled ? <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" /> : <path d="m16 9 6 6m0-6-6 6" />}
+                </svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              className="jogo-icon jogo-expand"
+              aria-label={expanded ? 'Sair da tela inteira' : 'Tela inteira'}
+              title={expanded ? 'Sair da tela inteira' : 'Tela inteira'}
+              onClick={(event) => changeLayout(event, toggleFullscreen)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {expanded ? <path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" /> : <path d="M9 3H3v6m12-6h6v6m0 6v6h-6m-6 0H3v-6" />}
+              </svg>
+            </button>
           </div>
           {!direct && (
             <div
@@ -1153,9 +1174,8 @@ export function Jogo() {
             </div>
           )}
         </div>
-        <p className="jogo-status" role="status">{hud.status}</p>
+        <p className="jogo-sr-only" role="status">{hud.status}</p>
       </div>
-      <p className="jogo-help">Use setas ou WASD. Segure Espaço para pular mais alto. No céu, toque, Espaço ou seta para cima bate a asa. Ao perder as três vidas, recupere os corações no último checkpoint ou no começo da fase atual, sem gastar moedas.</p>
     </main>
   )
 }
