@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../cart/CartContext'
+import { VirtualJoystick } from '../components/game/VirtualJoystick'
 import { CHALLENGE_LEVELS, GROUND, ground, platform as step } from '../game/challengeLevels'
 import { drawChallengeObstacle, drawChallengeScenery } from '../game/challengeScenery'
-import { createGameInput, touchAction } from '../game/gameInput'
+import { createGameInput, groundVelocity, touchAction } from '../game/gameInput'
 import { useGameFullscreen } from '../game/useGameFullscreen'
 import { createGameAudio, readSoundPreference, saveSoundPreference } from '../utils/gameAudio'
 
@@ -22,6 +23,7 @@ const LAND = { col: 3, row: 1, anchor: 322 }
 const VIEW_W = 960
 const VIEW_H = 540
 const STEP_MS = 1000 / 60
+const CONTROL_MODES = ['Joystick', 'Botões', 'Toques']
 
 function flightCoins(count, start, gap, base, amp, freq) {
   return Array.from({ length: count }, (_, index) => {
@@ -295,7 +297,7 @@ export function Jogo() {
   const playfieldRef = useRef(null)
   const audioRef = useRef(null)
   const [input] = useState(createGameInput)
-  const [direct, setDirect] = useState(false)
+  const [control, setControl] = useState(0)
   const [expanded, toggleFullscreen] = useGameFullscreen(playfieldRef)
   const reset = useRef(false)
   const retry = useRef(false)
@@ -318,6 +320,8 @@ export function Jogo() {
     waiting: false,
     fly: false
   })
+  const direct = CONTROL_MODES[control] === 'Toques'
+  const joystick = CONTROL_MODES[control] === 'Joystick' && !hud.fly
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -525,13 +529,9 @@ export function Jogo() {
         player.slide += player.vy < 0 ? 2 : 1
         box = body()
       } else {
-        if (press.right) player.vx += 0.55
-        if (press.left) player.vx -= 0.55
         const max = press.down && player.grounded ? 6.4 : 4.6
-        if (!press.left && !press.right) {
-          player.vx *= player.grounded ? (level.groundFriction ?? 0.78) : 0.992
-        }
-        player.vx = Math.max(-max, Math.min(max, player.vx))
+        const friction = player.grounded ? (level.groundFriction ?? 0.78) : 0.992
+        player.vx = groundVelocity(player.vx, press, max, friction)
         if (player.vx > 0.2) player.facing = 1
         if (player.vx < -0.2) player.facing = -1
 
@@ -1038,6 +1038,7 @@ export function Jogo() {
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
+    if (joystick && x < 0.5) return
     startPointer(event, touchAction(x, y, { direct, fly: hud.fly }))
   }
 
@@ -1076,6 +1077,7 @@ export function Jogo() {
         <h1>JUNA Run</h1>
         <details className="jogo-rules">
           <summary>Como jogar</summary>
+          <p>Use o joystick à esquerda para andar e incline para baixo para agachar. Toque em Pular à direita. Você também pode trocar para Botões ou Toques.</p>
           <p>Nove fases de 60 segundos. Toque em Pular para voar nas fases 4 a 6. Nas últimas três, segure Pular para saltar obstáculos e vãos. Ao cair, volte ao último checkpoint da fase ou ao começo dela. Se as vidas acabarem, elas se renovam sem gastar moedas.</p>
         </details>
         <p className="jogo-lead jogo-lead--desktop">Nove fases de 60 segundos. Bata a asa nas fases 4 a 6. Depois, pule cactos, troncos, cristais e vãos no deserto, na floresta e no gelo. Bater ou cair custa um coração.</p>
@@ -1094,8 +1096,8 @@ export function Jogo() {
             <button type="button" className="jogo-expand" onClick={(event) => changeLayout(event, toggleFullscreen)}>
               {expanded ? 'Sair da tela inteira' : 'Tela inteira'}
             </button>
-            <button type="button" aria-pressed={direct} onClick={(event) => changeLayout(event, () => setDirect(!direct))}>
-              {direct ? 'Controle: Toques' : 'Controle: Botões'}
+            <button type="button" onClick={(event) => changeLayout(event, () => setControl((current) => (current + 1) % CONTROL_MODES.length))}>
+              Controle: {CONTROL_MODES[control]}
             </button>
             <button type="button" aria-pressed={soundEnabled} onClick={toggleSound}>Som</button>
             <button type="button" aria-label="Voltar à fase 1" onClick={(event) => changeLayout(event, () => { reset.current = true })}>Fase 1 ↺</button>
@@ -1131,8 +1133,16 @@ export function Jogo() {
             </>}
           </div>
           {!direct && (
-            <div className="jogo-pad" role="group" aria-label="Controles do jogo">
-              {!hud.fly && (
+            <div
+              className={`jogo-pad${joystick ? ' has-joystick' : ''}`}
+              role="group"
+              aria-label="Controles do jogo"
+              onPointerDown={joystick ? unlockAudio : undefined}
+              onPointerUp={joystick ? unlockAudio : undefined}
+            >
+              {joystick ? (
+                <VirtualJoystick key={expanded ? 'fullscreen' : 'inline'} size={100} onMove={input.setJoystick} />
+              ) : !hud.fly && (
                 <div className="jogo-pad-movement">
                   {padButton('left', 'Esquerda', '←')}
                   {padButton('right', 'Direita', '→')}

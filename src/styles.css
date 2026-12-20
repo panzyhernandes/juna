@@ -2513,6 +2513,18 @@ body.cart-open { overflow: hidden; }
   gap: 6px;
 }
 
+.jogo-pad.has-joystick {
+  position: relative;
+  min-height: 110px;
+  align-items: center;
+}
+
+.jogo-pad .juna-stick {
+  --juna-stick-left: 0px;
+  bottom: 0;
+  pointer-events: auto;
+}
+
 .jogo-pad button {
   pointer-events: auto;
   min-width: 50px;
@@ -2534,6 +2546,11 @@ body.cart-open { overflow: hidden; }
   margin-inline-start: auto;
   background: var(--yellow);
   font-size: 16px;
+}
+
+.has-joystick .jogo-pad-jump {
+  min-width: 74px;
+  min-height: 60px;
 }
 
 .jogo-touch-hints {
@@ -2622,6 +2639,14 @@ body.cart-open { overflow: hidden; }
     position: absolute;
     inset: auto 8px 8px;
     padding: 0;
+  }
+  .jogo-pad.has-joystick {
+    position: absolute;
+    min-height: 0;
+    align-items: flex-end;
+  }
+  .jogo-pad .juna-stick {
+    width: min(var(--juna-stick-size), max(64px, 24dvh));
   }
   .jogo-status { margin-top: 6px; }
 }
