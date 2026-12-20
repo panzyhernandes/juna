@@ -11,6 +11,7 @@ import { useGameFullscreen } from '../game/useGameFullscreen'
 import { createGameAudio, readSoundPreference, saveSoundPreference } from '../utils/gameAudio'
 
 const SHEET = '/assets/sprites/sprite%20doze%20poses.png'
+const CHRISTMAS_SHEET = `/assets/sprites/natal/${encodeURIComponent('Folha de sprites natalina em movimento.png')}`
 const COLS = [0, 384, 768, 1152, 1536]
 const ROWS = [0, 341, 682, 1024]
 const SCALE = 0.4
@@ -343,6 +344,7 @@ export function Jogo() {
     let lastFrame = null
     let accumulator = 0
     const sheet = { ready: false, image: null }
+    const christmasSheet = { ready: false, image: null }
     const player = {
       x: 120,
       y: GROUND - 78,
@@ -858,15 +860,16 @@ export function Jogo() {
       const dh = rect.sh * SCALE
       const dx = player.x - camera - dw / 2
       const dy = box.feet - rect.anchor * SCALE
-      if (sheet.ready) {
+      const art = level.characterSkin === 'christmas' && christmasSheet.ready ? christmasSheet : sheet
+      if (art.ready) {
         context.save()
         context.imageSmoothingEnabled = true
         if (player.facing < 0) {
           context.translate(dx + dw, dy)
           context.scale(-1, 1)
-          context.drawImage(sheet.image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, dw, dh)
+          context.drawImage(art.image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, dw, dh)
         } else {
-          context.drawImage(sheet.image, rect.sx, rect.sy, rect.sw, rect.sh, dx, dy, dw, dh)
+          context.drawImage(art.image, rect.sx, rect.sy, rect.sw, rect.sh, dx, dy, dw, dh)
         }
         context.restore()
       }
@@ -959,27 +962,39 @@ export function Jogo() {
     document.addEventListener('visibilitychange', onVisibilityChange)
     orientation.addEventListener('change', clearInput)
 
-    const image = new Image()
-    image.onload = () => {
-      const scratch = document.createElement('canvas')
-      scratch.width = image.naturalWidth
-      scratch.height = image.naturalHeight
-      const scratchContext = scratch.getContext('2d')
-      scratchContext.drawImage(image, 0, 0)
-      const pixels = scratchContext.getImageData(0, 0, scratch.width, scratch.height)
-      const data = pixels.data
-      for (let index = 0; index < data.length; index += 4) {
-        const red = data[index]
-        const green = data[index + 1]
-        const blue = data[index + 2]
-        const rest = Math.max(red, blue)
-        if (green > 90 && green > rest + 18) {
-          data[index + 3] = 0
-        } else if (green > rest + 8) {
-          data[index + 1] = rest
-          data[index + 3] = Math.max(0, 255 - (green - rest) * 10)
+    function loadSheet(src, target, onPixels) {
+      const image = new Image()
+      image.onload = () => {
+        const scratch = document.createElement('canvas')
+        scratch.width = image.naturalWidth
+        scratch.height = image.naturalHeight
+        const scratchContext = scratch.getContext('2d')
+        scratchContext.drawImage(image, 0, 0)
+        const pixels = scratchContext.getImageData(0, 0, scratch.width, scratch.height)
+        const data = pixels.data
+        for (let index = 0; index < data.length; index += 4) {
+          const red = data[index]
+          const green = data[index + 1]
+          const blue = data[index + 2]
+          const rest = Math.max(red, blue)
+          if (green > 90 && green > rest + 18) {
+            data[index + 3] = 0
+          } else if (green > rest + 8) {
+            data[index + 1] = rest
+            data[index + 3] = Math.max(0, 255 - (green - rest) * 10)
+          }
         }
+        onPixels?.(pixels)
+        scratchContext.putImageData(pixels, 0, 0)
+        target.image = scratch
+        target.ready = true
       }
+      image.src = src
+      return image
+    }
+
+    // Keep coin pickup and flight bounds independent of the selected costume.
+    const image = loadSheet(SHEET, sheet, ({ data, width }) => {
       for (let row = 0; row < 3; row += 1) {
         for (let col = 0; col < 4; col += 1) {
           const x0 = COLS[col]
@@ -992,7 +1007,7 @@ export function Jogo() {
           let maxY = y0
           for (let y = y0; y < y1; y += 1) {
             for (let x = x0; x < x1; x += 1) {
-              if (data[(y * scratch.width + x) * 4 + 3] > 24) {
+            if (data[(y * width + x) * 4 + 3] > 24) {
                 if (x < minX) minX = x
                 if (x > maxX) maxX = x
                 if (y < minY) minY = y
@@ -1012,11 +1027,8 @@ export function Jogo() {
       }
       flyBodyTop = Math.min(...poseBounds[2].map((bounds) => bounds.top))
       flyBodyBottom = Math.max(...poseBounds[2].map((bounds) => bounds.bottom))
-      scratchContext.putImageData(pixels, 0, 0)
-      sheet.image = scratch
-      sheet.ready = true
-    }
-    image.src = SHEET
+    })
+    const christmasImage = loadSheet(CHRISTMAS_SHEET, christmasSheet)
 
     raf = window.requestAnimationFrame(tick)
     return () => {
@@ -1027,6 +1039,7 @@ export function Jogo() {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       orientation.removeEventListener('change', clearInput)
       image.onload = null
+      christmasImage.onload = null
       input.clear()
       audio.dispose()
       audioRef.current = null

@@ -73,6 +73,7 @@ const SNOW = {
   hill: '#8faac8',
   cloud: 'rgba(250, 253, 255, .78)',
   hazardMessage: 'Espinhos de gelo! Pule por cima.',
+  characterSkin: 'christmas',
   music: 'christmas'
 }
 
