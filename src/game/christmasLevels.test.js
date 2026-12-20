@@ -11,6 +11,18 @@ test('Christmas maps introduce the village, train valley and lighthouse in order
 })
 
 for (const level of CHRISTMAS_LEVELS) {
+  test(`${level.name} is paced for about 50 seconds of normal running`, () => {
+    const spawn = 120
+    // The existing engine caps standing movement at 4.6 units per 60 Hz step.
+    const seconds = (level.flagX - spawn) / (4.6 * 60)
+    assert.ok(seconds >= 47 && seconds <= 50)
+    assert.equal(level.music, 'christmas')
+    const respawns = [spawn, ...level.checkpoints, level.flagX]
+    respawns.slice(1).forEach((x, index) => {
+      assert.ok(x > respawns[index] && (x - respawns[index]) / (4.6 * 60) <= 10)
+    })
+  })
+
   test(`${level.name} has clear respawns, grounded obstacles and a reachable finish`, () => {
     const [floor, ...solids] = level.platforms
     const hazards = level.hazards ?? []

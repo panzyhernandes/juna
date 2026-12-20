@@ -1,3 +1,5 @@
+import { renderChristmasMusic } from './christmasMusic.js'
+
 const STORAGE_KEY = 'juna-game-sound'
 const VOLUME = 0.32
 
@@ -33,6 +35,74 @@ export function createGameAudio(initiallyEnabled) {
   let context
   let output
   let pending
+  let christmasMusic = false
+  let musicPaused = false
+  let musicBuffer
+  let musicLoading = false
+  let musicPlayback
+  let musicOffset = 0
+
+  function stopMusic() {
+    if (!musicPlayback) return
+    const { source, gain, started } = musicPlayback
+    const now = context.currentTime
+    musicOffset = (musicOffset + now - started) % source.buffer.duration
+    gain.gain.cancelScheduledValues(now)
+    if (context.state === 'running') {
+      gain.gain.setTargetAtTime(0, now, 0.008)
+      source.stop(now + 0.04)
+    } else {
+      source.stop()
+    }
+    musicPlayback = null
+  }
+
+  function syncMusic() {
+    if (!enabled || !christmasMusic || musicPaused) {
+      stopMusic()
+      return
+    }
+    if (context?.state !== 'running' || musicPlayback || musicLoading) return
+    if (musicBuffer === undefined) {
+      musicLoading = true
+      renderChristmasMusic()
+        .catch(() => null)
+        .then((buffer) => {
+          musicBuffer = buffer
+          musicLoading = false
+          syncMusic()
+        })
+      return
+    }
+    if (!musicBuffer) return
+
+    const source = context.createBufferSource()
+    const gain = context.createGain()
+    const started = context.currentTime
+    source.buffer = musicBuffer
+    source.loop = true
+    gain.gain.setValueAtTime(0, started)
+    gain.gain.linearRampToValueAtTime(0.75, started + 0.04)
+    source.connect(gain)
+    gain.connect(output)
+    source.onended = () => {
+      source.disconnect()
+      gain.disconnect()
+    }
+    source.start(started, musicOffset)
+    musicPlayback = { source, gain, started }
+  }
+
+  function setChristmasMusic(value) {
+    christmasMusic = value
+    syncMusic()
+    if (!value) musicOffset = 0
+  }
+
+  function setMusicPaused(value) {
+    musicPaused = value
+    syncMusic()
+  }
 
   function unlock() {
     if (!enabled) return
@@ -44,15 +114,20 @@ export function createGameAudio(initiallyEnabled) {
         output = context.createGain()
         output.gain.value = VOLUME
         output.connect(context.destination)
+        context.onstatechange = syncMusic
       }
       if (context.state !== 'running') {
         const resuming = context
         resuming.resume().then(() => {
-          if (context !== resuming || context.state !== 'running' || !pending) return
+          if (context !== resuming || context.state !== 'running') return
+          syncMusic()
+          if (!pending) return
           const cue = pending
           pending = null
           if (performance.now() - cue.at <= 250) play(cue.name)
         }).catch(() => {})
+      } else {
+        syncMusic()
       }
     } catch {
       // Unsupported or blocked audio must not interrupt the game.
@@ -94,14 +169,19 @@ export function createGameAudio(initiallyEnabled) {
     enabled = value
     if (!enabled) pending = null
     if (output) output.gain.setTargetAtTime(enabled ? VOLUME : 0, context.currentTime, 0.008)
+    syncMusic()
   }
 
   function dispose() {
-    context?.close().catch(() => {})
+    stopMusic()
+    if (context) {
+      context.onstatechange = null
+      context.close().catch(() => {})
+    }
     context = null
     output = null
     pending = null
   }
 
-  return { unlock, play, setEnabled, dispose }
+  return { unlock, play, setEnabled, setChristmasMusic, setMusicPaused, dispose }
 }

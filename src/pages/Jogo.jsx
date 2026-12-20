@@ -396,6 +396,8 @@ export function Jogo() {
 
     preloadChristmasScenery(level)
     preloadChristmasScenery(LEVELS[1])
+    audio.setMusicPaused(document.hidden)
+    audio.setChristmasMusic(level.music === 'christmas')
     publish()
     resetTimer()
 
@@ -418,6 +420,7 @@ export function Jogo() {
       if (Boolean(level.fly) !== Boolean(LEVELS[index].fly)) input.clear()
       level = LEVELS[index]
       preloadChristmasScenery(LEVELS[index + 1])
+      audio.setChristmasMusic(level.music === 'christmas')
       coins = makeCoins(level)
       checkpointIndex = -1
       status = level.blurb
@@ -940,13 +943,18 @@ export function Jogo() {
       accumulator = 0
     }
 
+    function onVisibilityChange() {
+      clearInput()
+      audio.setMusicPaused(document.hidden)
+    }
+
     const down = (event) => onKey(event, true)
     const up = (event) => onKey(event, false)
     const orientation = window.matchMedia('(orientation: landscape)')
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', clearInput)
-    document.addEventListener('visibilitychange', clearInput)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     orientation.addEventListener('change', clearInput)
 
     const image = new Image()
@@ -1014,7 +1022,7 @@ export function Jogo() {
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', clearInput)
-      document.removeEventListener('visibilitychange', clearInput)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       orientation.removeEventListener('change', clearInput)
       image.onload = null
       input.clear()
