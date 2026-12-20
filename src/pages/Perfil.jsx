@@ -1,34 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
-import { cutById, formatCoins, hairById, lensById, wardrobeById } from '../data/catalog'
+import { formatCoins } from '../data/catalog'
 import { useCart } from '../cart/CartContext'
+import { ownedItems } from '../cart/ownedItems'
 import { AvatarBuilder } from '../components/AvatarBuilder'
 import { AvatarPreview } from '../components/AvatarPreview'
 import { outfitReady, renderOutfitToDataUrl } from '../utils/avatarRender'
-import { HairSwatch } from '../components/HairSwatch'
-import { LensGraphic } from '../components/LensGraphic'
+import { ProductVisual } from '../components/store/ProductCard'
+import { ProfileHeader } from '../components/profile/ProfileHeader'
 
-function ownedItems(purchases) {
-  const seen = new Set()
-  const items = []
-  ;(purchases || []).forEach((purchase) => {
-    purchase.items.forEach((item) => {
-      if (seen.has(item.product_id)) return
-      seen.add(item.product_id)
-      items.push(item)
-    })
-  })
-  return items
-}
-
-function initial(name) {
-  return (name || 'J').trim().charAt(0).toUpperCase()
-}
+const tabs = ['posts', 'avatar', 'colecao', 'compras']
 
 export function Perfil() {
-  const { user, saldo, purchases, logout, loadPurchases, refreshUser } = useCart()
-  const [tab, setTab] = useState('posts')
+  const { user, authReady, saldo, purchases, logout, loadPurchases, refreshUser } = useCart()
+  const [params, setParams] = useSearchParams()
+  const selectedTab = params.get('tab')
+  const tab = tabs.includes(selectedTab) ? selectedTab : 'posts'
   const [posts, setPosts] = useState(null)
   const [editing, setEditing] = useState(false)
   const [draftName, setDraftName] = useState('')
@@ -59,7 +47,12 @@ export function Perfil() {
     [collection]
   )
 
-  if (!user) return <Navigate to="/conta" replace />
+  if (!authReady) return <main className="perfil"><p role="status">Carregando perfil…</p></main>
+  if (!user) return <Navigate to={{ pathname: '/conta', search: selectedTab && tabs.includes(selectedTab) ? `?tab=${selectedTab}` : '' }} replace />
+
+  function setTab(next) {
+    setParams({ tab: next })
+  }
 
   async function saveAvatarOutfit(outfit) {
     setBusy(true)
@@ -154,32 +147,10 @@ export function Perfil() {
   return (
     <main className="perfil">
       <p className="eyebrow">PERFIL</p>
-      <header className="perfil-header">
-        <div className="perfil-avatar" aria-hidden>
-          {outfitReady(outfit) ? <AvatarPreview outfit={outfit} /> : <span>{initial(user.name)}</span>}
-        </div>
-        <div className="perfil-meta">
-          <div className="perfil-title-row">
-            <h1>{user.name}</h1>
-            <button type="button" className="ghost-button perfil-edit" onClick={() => setEditing((open) => !open)}>
-              {editing ? 'Fechar' : 'Editar perfil'}
-            </button>
-          </div>
-          <p className="perfil-email">{user.email}</p>
-          <ul className="perfil-stats">
-            <li><strong>{posts?.length ?? 0}</strong> publicações</li>
-            <li><strong>{collection.length}</strong> coleção</li>
-            <li><strong>{saldo}</strong> moedas</li>
-          </ul>
-          <p className="perfil-bio">{user.bio?.trim() || 'Conte quem você é, seus animes favoritos e como usa as lentes.'}</p>
-          <div className="perfil-actions">
-            <button type="button" className="ghost-button" onClick={logout}>Sair</button>
-            <button type="button" className="perfil-link" onClick={() => setTab('avatar')}>
-              {outfitReady(outfit) ? 'Editar avatar' : 'Criar avatar'}
-            </button>
-          </div>
-        </div>
-      </header>
+      <ProfileHeader user={user} saldo={saldo} editing={editing}
+        postCount={posts?.length} itemCount={purchases === null ? null : collection.length}
+        onEdit={() => setEditing((open) => !open)} onLogout={logout} onAvatar={() => setTab('avatar')}
+      />
 
       {editing ? (
         <form className="perfil-form" onSubmit={saveProfile}>
@@ -204,7 +175,7 @@ export function Perfil() {
       <div className="perfil-tabs" role="tablist" aria-label="Seções do perfil">
         <button type="button" role="tab" aria-selected={tab === 'posts'} className={tab === 'posts' ? 'is-active' : ''} onClick={() => setTab('posts')}>Publicações</button>
         <button type="button" role="tab" aria-selected={tab === 'avatar'} className={tab === 'avatar' ? 'is-active' : ''} onClick={() => setTab('avatar')}>Avatar</button>
-        <button type="button" role="tab" aria-selected={tab === 'colecao'} className={tab === 'colecao' ? 'is-active' : ''} onClick={() => setTab('colecao')}>Coleção</button>
+        <button type="button" role="tab" aria-selected={tab === 'colecao'} className={tab === 'colecao' ? 'is-active' : ''} onClick={() => setTab('colecao')}>Inventário</button>
         <button type="button" role="tab" aria-selected={tab === 'compras'} className={tab === 'compras' ? 'is-active' : ''} onClick={() => setTab('compras')}>Compras</button>
       </div>
 
@@ -269,23 +240,15 @@ export function Perfil() {
           {purchases === null ? (
             <p className="perfil-lead">Carregando a coleção.</p>
           ) : collection.length === 0 ? (
-            <p className="perfil-lead">Nenhuma lente ainda. As compras da sacola entram aqui.</p>
+            <p className="perfil-lead">Seu inventário ainda está vazio. <Link className="platform-link" to="/store">Explore a Store</Link>.</p>
           ) : (
             <div className="owned">
-              {collection.map((item) => {
-                const piece = wardrobeById(item.product_id)
-                const lens = lensById(item.product_id)
-                const hair = hairById(item.product_id)
-                const cut = cutById(item.product_id)
-                return (
-                  <article key={item.product_id}>
-                    <div className="owned-visual">
-                      {piece ? <img className="owned-piece" src={piece.image} alt="" /> : lens ? <LensGraphic lens={lens} /> : <HairSwatch hair={hair} cut={cut} />}
-                    </div>
-                    <strong>{item.name}</strong>
-                  </article>
-                )
-              })}
+              {collection.map((item) => (
+                <article key={item.product_id}>
+                  <div className="owned-visual"><ProductVisual id={item.product_id} /></div>
+                  <strong>{item.name}</strong>
+                </article>
+              ))}
             </div>
           )}
         </section>

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { CartProvider } from './cart/CartContext'
 import { App } from './App'
 import './styles.css'
+import './styles/platform.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

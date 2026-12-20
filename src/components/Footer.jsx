@@ -2,10 +2,15 @@ import { Link } from 'react-router-dom'
 
 export function Footer() {
   return (
-    <footer>
+    <footer className="juna-footer">
       <Link className="logo" to="/">JUNA<span>★</span></Link>
-      <p>Lentes para quem vive em anime.</p>
-      <small>© 2026 JUNA. Loja fictícia para fins de demonstração. Visuais inspirados em animes, sem vínculo oficial.</small>
+      <nav aria-label="Informações sobre o Juna">
+        <Link to="/#sobre">Sobre o Juna</Link>
+        <Link to="/colaboradoras">Colaboradoras</Link>
+        <Link to="/termos">Termos de uso</Link>
+        <Link to="/privacidade">Política de privacidade</Link>
+      </nav>
+      <small>© 2026 JUNA · Jogos e itens virtuais demonstrativos.</small>
     </footer>
   )
 }

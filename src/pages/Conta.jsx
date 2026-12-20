@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { api } from '../api'
 import { useCart } from '../cart/CartContext'
 
 export function Conta() {
-  const { user, login, loginWithGoogle, register } = useCart()
+  const { user, authReady, login, loginWithGoogle, register } = useCart()
+  const { search } = useLocation()
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -154,7 +155,8 @@ export function Conta() {
     }
   }
 
-  if (user) return <Navigate to="/perfil" replace />
+  if (!authReady) return <main className="conta"><p role="status">Carregando conta…</p></main>
+  if (user) return <Navigate to={{ pathname: '/profile', search }} replace />
 
   return (
     <main className="conta">

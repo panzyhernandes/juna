@@ -1,52 +1,21 @@
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useCart } from '../cart/CartContext'
+import { Navigation } from './Navigation'
 
 export function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const { count, saldo, user, openCart } = useCart()
-  const { pathname, hash } = useLocation()
-
-  function closeMenu() {
-    setMenuOpen(false)
-  }
-
-  function storeHref() {
-    return pathname === '/' ? '#loja' : '/#loja'
-  }
-
-  function navClass(target) {
-    if (target === 'home') return pathname === '/' && !hash ? 'is-current' : undefined
-    if (target === 'store') return pathname === '/' && hash === '#loja' ? 'is-current' : undefined
-    if (target === 'perfil') return (pathname === '/perfil' || pathname === '/conta') ? 'is-current' : undefined
-    if (target === 'games') return pathname === '/jogar' ? 'is-current' : undefined
-    return undefined
-  }
 
   return (
     <header className="topbar">
-      <Link className="logo" to="/" onClick={closeMenu}>JUNA<span>★</span></Link>
-      <button
-        className="menu-button"
-        type="button"
-        aria-expanded={menuOpen}
-        aria-controls="siteNav"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        {menuOpen ? 'Fechar' : 'Menu'}
-      </button>
-      <nav id="siteNav" className={menuOpen ? 'is-open' : undefined}>
-        <Link to="/" className={navClass('home')} onClick={closeMenu}>Home</Link>
-        <a href={storeHref()} className={navClass('store')} onClick={closeMenu}>Store</a>
-        <Link to={user ? '/perfil' : '/conta'} className={navClass('perfil')} onClick={closeMenu}>Perfil</Link>
-        <Link to="/jogar" className={navClass('games')} onClick={closeMenu}>Games</Link>
-      </nav>
+      <Link className="logo" to="/">JUNA<span>★</span></Link>
+      <Navigation />
       <div className="topbar-actions">
-        <Link className="saldo" to={user ? '/perfil' : '/conta'} onClick={closeMenu} aria-label={user ? `Saldo de ${saldo} moedas` : 'Entrar na conta'}>
-          {user ? `${saldo} moedas` : 'Entrar'}
+        <Link className="saldo" to="/profile" aria-label={user ? `Perfil · saldo de ${saldo} moedas` : 'Entrar na conta'}>
+          {user ? <><span aria-hidden="true">◉</span> {saldo}</> : 'Entrar'}
         </Link>
-        <button className="cart-button" type="button" aria-label="Abrir sacola" onClick={() => { closeMenu(); openCart(); }}>
-          Sacola <span>{count}</span>
+        <button className="cart-button" type="button" aria-label={`Abrir sacola (${count} itens)`} onClick={openCart}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 8h14l2 13H3zm4 1V6a3 3 0 0 1 6 0v3" /></svg>
+          <span>{count}</span>
         </button>
       </div>
     </header>

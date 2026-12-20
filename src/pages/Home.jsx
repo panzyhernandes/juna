@@ -1,31 +1,92 @@
-import { collections } from '../data/catalog'
-import { Hero } from '../components/Hero'
-import { TryOn } from '../components/TryOn'
-import { Collection } from '../components/Collection'
-export function Home() {
+import { Link } from 'react-router-dom'
+import { useCart } from '../cart/CartContext'
+import { AvatarPreview } from '../components/AvatarPreview'
+import { GameCard } from '../components/game/GameCard'
+import { ProductCard } from '../components/store/ProductCard'
+import { wardrobeById } from '../data/catalog'
+import { featuredProducts } from '../data/store'
+import { games } from '../game/library'
+import { outfitReady } from '../utils/avatarRender'
+
+const personalize = '/profile?tab=avatar'
+
+function HomeHero({ outfit }) {
   return (
-    <>
-      <main>
-        <Hero />
-        <TryOn />
-        <section className="intro" id="sobre">
-          <p className="eyebrow">O ESTÚDIO JUNA</p>
-          <h2>Uma loja.<br /><em>Quatro mundos.</em></h2>
-          <p>Naruto, néon, Code Geass e Spy x Family. Cada linha guarda a íris de um anime. A tinta muda a cor da mecha, e o corte troca o desenho: franja, curto, liso ou cacheado.</p>
-        </section>
-        <section id="loja" aria-label="Loja">
-          {collections.map((collection) => (
-            <Collection key={collection.id} collection={collection} />
-          ))}
-        </section>
-        <section className="care" id="cuidados">
-          <div>
-            <p className="eyebrow">ANTES DE USAR</p>
-            <h2>Olhar de anime.<br /><em>Cuidado real.</em></h2>
-          </div>
-          <p>Antes de usar lentes de contato, consulte um oftalmologista. A adaptação, a prescrição e as orientações de higiene são essenciais para a saúde dos seus olhos.</p>
-        </section>
-      </main>
-    </>
+    <section className="platform-hero">
+      <div className="platform-hero-copy">
+        <p className="platform-kicker">Bem-vindo ao universo JUNA</p>
+        <h1>Jogue do <em>seu jeito.</em></h1>
+        <p>Encare desafios, ganhe moedas e monte um avatar que é a sua cara.</p>
+        <div className="platform-actions">
+          <Link className="platform-button" to={games[0]?.path ?? '/game'}>Jogar agora <span aria-hidden="true">→</span></Link>
+          <Link className="platform-button platform-button--soft" to={personalize}>Personalizar avatar</Link>
+        </div>
+      </div>
+      <figure className="platform-hero-avatar">
+        <span className="platform-spark" aria-hidden="true">✦</span>
+        {outfit ? <AvatarPreview outfit={outfit} /> : <img src="/juna.png" width="1024" height="1536" alt="" />}
+        <figcaption>{outfit ? 'Seu avatar' : 'Personagem JUNA'}</figcaption>
+      </figure>
+    </section>
+  )
+}
+
+function MyAvatar({ outfit }) {
+  const pieces = outfit ? ['hair', 'eyes', 'top', 'bottom'].map((slot) => wardrobeById(outfit[slot])).filter(Boolean) : []
+  return (
+    <section className="platform-my-avatar" aria-labelledby="home-avatar">
+      <div className="platform-avatar-small">
+        {outfit ? <AvatarPreview outfit={outfit} /> : <span aria-hidden="true">✦</span>}
+      </div>
+      <div>
+        <h2 id="home-avatar">Meu avatar</h2>
+        {pieces.length ? (
+          <ul className="platform-pieces" aria-label="Itens equipados">
+            {pieces.map((piece) => <li key={piece.id}>{piece.name}</li>)}
+          </ul>
+        ) : <p>{outfit ? 'Equipe peças da sua coleção para montar seu look.' : 'Escolha uma base e combine suas peças no editor.'}</p>}
+        <Link className="platform-link" to={personalize}>{outfit ? 'Personalizar meu avatar' : 'Criar meu avatar'} →</Link>
+      </div>
+    </section>
+  )
+}
+
+const steps = [
+  ['Jogue', 'Escolha uma aventura.'],
+  ['Colete moedas', 'Supere os desafios.'],
+  ['Explore a Store', 'Troque moedas por itens.'],
+  ['Crie seu estilo', 'Equipe sua coleção.']
+]
+
+export function Home() {
+  const { user } = useCart()
+  const outfit = outfitReady(user?.avatar_outfit) ? user.avatar_outfit : null
+  return (
+    <main className="platform-page platform-home">
+      <HomeHero outfit={outfit} />
+      <section aria-labelledby="home-games">
+        <header className="platform-section-title">
+          <h2 id="home-games">Jogos em destaque</h2>
+          <Link className="platform-link" to="/game">Todos os jogos →</Link>
+        </header>
+        <div className="platform-game-list">{games.slice(0, 3).map((game) => <GameCard key={game.id} game={game} />)}</div>
+      </section>
+      <MyAvatar outfit={outfit} />
+      <section aria-labelledby="home-store">
+        <header className="platform-section-title">
+          <h2 id="home-store">Explore a Store</h2>
+          <Link className="platform-link" to="/store">Ver a loja completa →</Link>
+        </header>
+        <div className="platform-products platform-products--featured">
+          {featuredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </section>
+      <section id="sobre" className="platform-how">
+        <h2>Como funciona o Juna</h2>
+        <ol>
+          {steps.map(([title, detail], i) => <li key={title}><span aria-hidden="true">{i + 1}</span><div><strong>{title}</strong><p>{detail}</p></div></li>)}
+        </ol>
+      </section>
+    </main>
   )
 }

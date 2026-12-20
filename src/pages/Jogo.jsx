@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../cart/CartContext'
 import { VirtualJoystick } from '../components/game/VirtualJoystick'
+import { GameResults } from '../components/game/GameResults'
 import { CHALLENGE_LEVELS, GROUND, ground, platform as step } from '../game/challengeLevels'
 import { drawChallengeObstacle, drawChallengeScenery } from '../game/challengeScenery'
 import { createGameInput, groundVelocity, touchAction } from '../game/gameInput'
@@ -255,6 +256,11 @@ const LEVELS = [
   ...CHALLENGE_LEVELS
 ]
 
+export const runRewards = {
+  phases: LEVELS.length,
+  coins: LEVELS.reduce((total, level) => total + level.coins.length, 0)
+}
+
 function frameRect(frame) {
   return {
     sx: COLS[frame.col],
@@ -316,7 +322,9 @@ export function Jogo() {
     lives: 3,
     status: LEVELS[0].blurb,
     waiting: false,
-    fly: false
+    fly: false,
+    won: false,
+    runCoins: 0
   })
   const direct = CONTROL_MODES[control] === 'Toques'
   const joystick = CONTROL_MODES[control] === 'Joystick' && !hud.fly
@@ -352,6 +360,7 @@ export function Jogo() {
     let checkpointIndex = -1
     let lives = 3
     let won = false
+    let runCoins = 0
     let status = level.blurb
     let banner = 70
     let waiting = false
@@ -376,7 +385,9 @@ export function Jogo() {
         lives,
         status,
         waiting,
-        fly: Boolean(level.fly)
+        fly: Boolean(level.fly),
+        won,
+        runCoins
       })
     }
 
@@ -477,6 +488,7 @@ export function Jogo() {
       if (reset.current) {
         reset.current = false
         won = false
+        runCoins = 0
         lives = 3
         startLevel(0)
       }
@@ -609,6 +621,7 @@ export function Jogo() {
       if (fresh.length) {
         fresh.forEach((coin) => { coin.got = true })
         picked = fresh.length
+        runCoins += picked
         saved = earnRef.current(fresh.length)
       }
 
@@ -840,7 +853,7 @@ export function Jogo() {
 
       drawRoundHud()
 
-      if (won || banner > 0 || waiting) {
+      if (banner > 0 || waiting) {
         context.fillStyle = 'rgba(23, 21, 31, .45)'
         context.fillRect(0, 0, VIEW_W, VIEW_H)
         context.fillStyle = '#fff'
@@ -852,7 +865,7 @@ export function Jogo() {
           context.font = '700 22px Outfit, sans-serif'
           context.fillText('Espaço ou toque para bater a asa', VIEW_W / 2, VIEW_H / 2 + 42)
         } else {
-          context.fillText(won ? 'A JUNA chegou!' : level.name, VIEW_W / 2, VIEW_H / 2)
+          context.fillText(level.name, VIEW_W / 2, VIEW_H / 2)
         }
       }
       context.restore()
@@ -1100,11 +1113,11 @@ export function Jogo() {
               className="jogo-screen"
               tabIndex={0}
               aria-label={hud.fly ? 'Toque ou pressione Espaço para bater a asa.' : 'Use as setas para mover e Espaço para pular.'}
-              aria-describedby={direct && !hud.fly ? 'jogo-touch-help' : undefined}
+              aria-describedby={direct && !hud.fly && !hud.won ? 'jogo-touch-help' : undefined}
               onPointerDown={startCanvasPointer}
               {...releaseEvents}
             />
-            {direct && <>
+            {direct && !hud.won && <>
               {!hud.fly && (
                 <p id="jogo-touch-help" hidden>
                   Na metade esquerda, segure em ← ou → para mover ou toque embaixo para agachar. Na metade direita, toque para pular.
@@ -1152,8 +1165,9 @@ export function Jogo() {
                 {expanded ? <path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" /> : <path d="M9 3H3v6m12-6h6v6m0 6v6h-6m-6 0H3v-6" />}
               </svg>
             </button>
+            {hud.won && <GameResults coins={hud.runCoins} onReplay={(event) => changeLayout(event, () => { reset.current = true })} />}
           </div>
-          {!direct && (
+          {!direct && !hud.won && (
             <div
               className={`jogo-pad${joystick ? ' has-joystick' : ''}`}
               role="group"

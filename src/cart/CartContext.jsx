@@ -21,6 +21,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState(loadCart)
   const [saldo, setSaldo] = useState(0)
   const [user, setUser] = useState(null)
+  const [authReady, setAuthReady] = useState(() => !getToken())
   const [purchases, setPurchases] = useState(null)
   const [open, setOpen] = useState(false)
   const [summary, setSummary] = useState(false)
@@ -49,14 +50,15 @@ export function CartProvider({ children }) {
         if (!active) return
         setUser(me)
         setSaldo(me.coins)
-        return api('/purchases').then((rows) => {
-          if (active) setPurchases(rows)
-        })
+        return api('/purchases')
+          .then((rows) => { if (active) setPurchases(rows) })
+          .catch(() => { if (active) setToast('Não deu para carregar a coleção.') })
       })
       .catch(() => {
         if (!active) return
         setToken('')
       })
+      .finally(() => { if (active) setAuthReady(true) })
     return () => {
       active = false
     }
@@ -92,6 +94,7 @@ export function CartProvider({ children }) {
     saldo,
     coinsDue,
     user,
+    authReady,
     purchases,
     open,
     summary,
@@ -231,7 +234,7 @@ export function CartProvider({ children }) {
         setToast(error.message)
       }
     }
-  }), [detailed, count, total, saldo, coinsDue, user, purchases, open, summary, toast, items, loadPurchases, refreshUser])
+  }), [detailed, count, total, saldo, coinsDue, user, authReady, purchases, open, summary, toast, items, loadPurchases, refreshUser])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

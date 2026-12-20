@@ -1,4 +1,4 @@
-import { wardrobeCollections, wardrobeById, wardrobePieces } from './wardrobe'
+import { wardrobeCollections, wardrobeById, wardrobePieces } from './wardrobe.js'
 
 export { wardrobeById, wardrobePieces }
 
