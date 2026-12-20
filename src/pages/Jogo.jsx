@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../cart/CartContext'
 import { CHALLENGE_LEVELS, GROUND, ground, platform as step } from '../game/challengeLevels'
 import { drawChallengeObstacle, drawChallengeScenery } from '../game/challengeScenery'
+import { createGameInput, touchAction } from '../game/gameInput'
+import { useGameFullscreen } from '../game/useGameFullscreen'
 import { createGameAudio, readSoundPreference, saveSoundPreference } from '../utils/gameAudio'
 
 const SHEET = '/assets/sprites/sprite%20doze%20poses.png'
@@ -19,6 +21,7 @@ const LAND = { col: 3, row: 1, anchor: 322 }
 
 const VIEW_W = 960
 const VIEW_H = 540
+const STEP_MS = 1000 / 60
 
 function flightCoins(count, start, gap, base, amp, freq) {
   return Array.from({ length: count }, (_, index) => {
@@ -289,8 +292,11 @@ function flyHalfBelow(y) {
 
 export function Jogo() {
   const canvasRef = useRef(null)
+  const playfieldRef = useRef(null)
   const audioRef = useRef(null)
-  const keys = useRef({})
+  const [input] = useState(createGameInput)
+  const [direct, setDirect] = useState(false)
+  const [expanded, toggleFullscreen] = useGameFullscreen(playfieldRef)
   const reset = useRef(false)
   const retry = useRef(false)
   const { saldo, earn } = useCart()
@@ -309,7 +315,8 @@ export function Jogo() {
     checkpoints: LEVELS[0].checkpoints.length,
     lives: 3,
     status: LEVELS[0].blurb,
-    waiting: false
+    waiting: false,
+    fly: false
   })
 
   useEffect(() => {
@@ -317,9 +324,11 @@ export function Jogo() {
     const context = canvas.getContext('2d')
     const audio = createGameAudio(readSoundPreference())
     audioRef.current = audio
+    const press = {}
     let clock = 0
     let raf = 0
-    let stopped = false
+    let lastFrame = null
+    let accumulator = 0
     const sheet = { ready: false, image: null }
     const player = {
       x: 120,
@@ -345,11 +354,11 @@ export function Jogo() {
     let banner = 70
     let waiting = false
     let timeLeft = 60
-    let timedAt = 0
+    let secondTicks = 0
 
     function resetTimer() {
       timeLeft = 60
-      timedAt = performance.now()
+      secondTicks = 0
     }
 
     function publish() {
@@ -364,7 +373,8 @@ export function Jogo() {
         checkpoints: level.checkpoints.length,
         lives,
         status,
-        waiting
+        waiting,
+        fly: Boolean(level.fly)
       })
     }
 
@@ -387,6 +397,7 @@ export function Jogo() {
 
     function startLevel(index) {
       levelIndex = index
+      if (Boolean(level.fly) !== Boolean(LEVELS[index].fly)) input.clear()
       level = LEVELS[index]
       coins = makeCoins(level)
       checkpointIndex = -1
@@ -417,7 +428,7 @@ export function Jogo() {
       if (level.fly) {
         return { x: player.x - 46, y: player.y, w: 92, h: 36, feet: player.y + 28 }
       }
-      const down = keys.current.down && player.grounded
+      const down = press.down && player.grounded
       const height = down ? 46 : 78
       const y = player.y + player.h - height
       return { x: player.x - player.w / 2, y, w: player.w, h: height, feet: y + height }
@@ -447,7 +458,7 @@ export function Jogo() {
 
     function pose() {
       if (level.fly) return FLY[Math.floor(player.slide / 7) % FLY.length]
-      const down = keys.current.down && player.grounded
+      const down = press.down && player.grounded
       const speed = Math.abs(player.vx)
       if (down && speed > 1.2) return SLIDE[Math.floor(player.slide / 8) % SLIDE.length]
       if (down) return CROUCH
@@ -458,6 +469,9 @@ export function Jogo() {
     }
 
     function step() {
+      input.sample(press)
+      if (!press.jump || press.jumpPressed) press.jumpUsed = false
+
       if (reset.current) {
         reset.current = false
         won = false
@@ -465,10 +479,10 @@ export function Jogo() {
         startLevel(0)
       }
       if (waiting) {
-        if (!retry.current) return
+        if (!retry.current && !press.jumpPressed) return
         retry.current = false
         waiting = false
-        keys.current.jumpUsed = Boolean(keys.current.jump)
+        press.jumpUsed = press.jump
         player.vy = level.flap
         status = level.blurb
         resetTimer()
@@ -480,21 +494,17 @@ export function Jogo() {
         banner -= 1
         player.vx = 0
         player.vy = 0
-        timedAt = performance.now()
         return
       }
-      const now = performance.now()
-      if (now - timedAt >= 1000) {
-        const passed = Math.floor((now - timedAt) / 1000)
-        timeLeft = Math.max(0, timeLeft - passed)
-        timedAt += passed * 1000
+      if (++secondTicks === 60) {
+        secondTicks = 0
+        timeLeft -= 1
         if (timeLeft <= 0) {
           loseLife('O tempo acabou.')
           return
         }
       }
 
-      const press = keys.current
       const before = body()
       let box = before
       if (level.fly) {
@@ -506,7 +516,6 @@ export function Jogo() {
           press.jumpUsed = true
           audio.play('flap')
         }
-        if (!press.jump) press.jumpUsed = false
         player.vy = Math.min(player.vy + level.gravity, 9)
         player.y += player.vy
         if (player.y < 16) {
@@ -537,7 +546,6 @@ export function Jogo() {
         box = body()
       })
 
-      if (!press.jump) press.jumpUsed = false
       if (!level.fly) {
         const jump = press.jump
         if (jump && !press.jumpUsed && (player.grounded || player.coyote > 0)) {
@@ -741,6 +749,10 @@ export function Jogo() {
       context.fillStyle = level.sky[0]
       context.fillRect(0, 0, width, height)
       context.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * offsetX, ratio * offsetY)
+      context.save()
+      context.beginPath()
+      context.rect(0, 0, VIEW_W, VIEW_H)
+      context.clip()
       const camera = Math.max(0, Math.min(player.x - 280, level.end - VIEW_W))
 
       const sky = context.createLinearGradient(0, 0, 0, VIEW_H)
@@ -773,7 +785,6 @@ export function Jogo() {
           context.fill()
         }
       }
-
       if (level.theme) drawChallengeScenery(context, level, camera, VIEW_W, VIEW_H, clock)
 
       level.platforms.forEach((platform) => {
@@ -842,18 +853,31 @@ export function Jogo() {
           const resumeLabel = checkpointIndex >= 0 ? 'Voe do checkpoint' : 'Recomece o voo'
           context.fillText(resumeLabel, VIEW_W / 2, VIEW_H / 2)
           context.font = '700 22px Outfit, sans-serif'
-          context.fillText('Espaço ou toque em Pular para continuar', VIEW_W / 2, VIEW_H / 2 + 42)
+          context.fillText('Espaço ou toque para bater a asa', VIEW_W / 2, VIEW_H / 2 + 42)
         } else {
           context.fillText(won ? 'A JUNA chegou!' : level.name, VIEW_W / 2, VIEW_H / 2)
         }
       }
+      context.restore()
     }
 
-    function tick() {
-      if (stopped) return
-      step()
-      draw()
-      clock += 1
+    function tick(now) {
+      if (!document.hidden) {
+        if (lastFrame === null) {
+          draw()
+        } else {
+          accumulator += Math.min(now - lastFrame, 100)
+          if (accumulator >= STEP_MS) {
+            while (accumulator >= STEP_MS) {
+              step()
+              clock += 1
+              accumulator -= STEP_MS
+            }
+            draw()
+          }
+        }
+        lastFrame = now
+      }
       raf = window.requestAnimationFrame(tick)
     }
 
@@ -871,20 +895,34 @@ export function Jogo() {
       }
       const name = map[event.code]
       if (!name) return
-      // Let the sound toggle handle Space when it has focus.
-      if (event.code === 'Space' && event.target instanceof Element && event.target.closest('.jogo-sound')) {
-        if (!down) keys.current[name] = false
-        return
-      }
+      const source = `key:${event.code}`
+      if (!down) input.release(source)
+      const target = event.target
+      if (target instanceof Element && (
+        target.closest('input, textarea, select, [contenteditable="true"]')
+        || (event.code === 'Space' && target.closest('button, a, summary'))
+      )) return
       event.preventDefault()
-      if (down && !event.repeat) audio.unlock()
-      if (down && waiting && name === 'jump' && !event.repeat) retry.current = true
-      keys.current[name] = down
+      if (down && !event.repeat && !document.hidden) {
+        audio.unlock()
+        input.press(source, name)
+      }
     }
+
+    function clearInput() {
+      input.clear()
+      lastFrame = null
+      accumulator = 0
+    }
+
     const down = (event) => onKey(event, true)
     const up = (event) => onKey(event, false)
+    const orientation = window.matchMedia('(orientation: landscape)')
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
+    window.addEventListener('blur', clearInput)
+    document.addEventListener('visibilitychange', clearInput)
+    orientation.addEventListener('change', clearInput)
 
     const image = new Image()
     image.onload = () => {
@@ -947,14 +985,18 @@ export function Jogo() {
 
     raf = window.requestAnimationFrame(tick)
     return () => {
-      stopped = true
       window.cancelAnimationFrame(raf)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', clearInput)
+      document.removeEventListener('visibilitychange', clearInput)
+      orientation.removeEventListener('change', clearInput)
+      image.onload = null
+      input.clear()
       audio.dispose()
       audioRef.current = null
     }
-  }, [])
+  }, [input])
 
   function unlockAudio() {
     audioRef.current?.unlock()
@@ -968,11 +1010,62 @@ export function Jogo() {
     if (enabled) unlockAudio()
   }
 
-  function hold(name, pressed) {
-    keys.current[name] = pressed
-    if (name === 'jump') {
-      if (!pressed) keys.current.jumpUsed = false
-      else if (hud.waiting) retry.current = true
+  function startPointer(event, action) {
+    if (event.button !== 0) return
+    event.preventDefault()
+    unlockAudio()
+    input.press(`pointer:${event.pointerId}`, action)
+    if (event.isTrusted) event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function endPointer(event) {
+    input.release(`pointer:${event.pointerId}`)
+    if (event.type === 'pointerup') unlockAudio()
+  }
+
+  function releaseOutside(event) {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) endPointer(event)
+  }
+
+  const releaseEvents = {
+    onPointerUp: endPointer,
+    onPointerCancel: endPointer,
+    onLostPointerCapture: endPointer,
+    onPointerLeave: releaseOutside
+  }
+
+  function startCanvasPointer(event) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width
+    const y = (event.clientY - rect.top) / rect.height
+    startPointer(event, touchAction(x, y, { direct, fly: hud.fly }))
+  }
+
+  function padButton(action, label, text) {
+    return (
+      <button
+        type="button"
+        className={`jogo-pad-${action}`}
+        aria-label={label}
+        onPointerDown={(event) => startPointer(event, action)}
+        onClick={(event) => {
+          if (event.detail !== 0) return
+          unlockAudio()
+          input.press('button', action)
+          input.release('button')
+        }}
+        {...releaseEvents}
+      >
+        {text}
+      </button>
+    )
+  }
+
+  function changeLayout(event, change) {
+    input.clear()
+    change()
+    if (event.detail !== 0) {
+      canvasRef.current?.focus({ preventScroll: true })
     }
   }
 
@@ -987,34 +1080,70 @@ export function Jogo() {
         </details>
         <p className="jogo-lead jogo-lead--desktop">Nove fases de 60 segundos. Bata a asa nas fases 4 a 6. Depois, pule cactos, troncos, cristais e vãos no deserto, na floresta e no gelo. Bater ou cair custa um coração.</p>
       </header>
-      <div className="jogo-hud">
-        <span>
-          Fase {hud.phase}/{hud.phases} · {hud.name}
-          {hud.checkpoint > 0 ? ` · Checkpoint ${hud.checkpoint}/${hud.checkpoints}` : ''}
-        </span>
-        <span>Moedas {hud.coins}/{hud.total}</span>
-        <span>{hud.status}</span>
-        <button type="button" className="jogo-sound" aria-pressed={soundEnabled} onClick={toggleSound}>
-          Som <small aria-hidden="true">· {soundEnabled ? 'ligado' : 'desligado'}</small>
-        </button>
-        <button type="button" onClick={() => { reset.current = true }}>Voltar à fase 1</button>
-        {hud.waiting ? <button type="button" onClick={() => { unlockAudio(); retry.current = true }}>Continuar</button> : null}
-      </div>
-      <div className="jogo-stage" onPointerDown={unlockAudio} onPointerUp={unlockAudio}>
-        <canvas
-          ref={canvasRef}
-          className="jogo-screen"
-          aria-label="Fases da JUNA. Pule obstáculos e vãos até a bandeira. No céu, toque para bater a asa."
-          onPointerDown={() => hold('jump', true)}
-          onPointerUp={() => hold('jump', false)}
-          onPointerLeave={() => hold('jump', false)}
-        />
-      </div>
-      <div className="jogo-pad" aria-label="Controles do jogo" onPointerDown={unlockAudio} onPointerUp={unlockAudio}>
-        <button type="button" aria-label="Esquerda" onPointerDown={() => hold('left', true)} onPointerUp={() => hold('left', false)} onPointerLeave={() => hold('left', false)}>←</button>
-        <button type="button" aria-label="Direita" onPointerDown={() => hold('right', true)} onPointerUp={() => hold('right', false)} onPointerLeave={() => hold('right', false)}>→</button>
-        <button type="button" aria-label="Baixo" onPointerDown={() => hold('down', true)} onPointerUp={() => hold('down', false)} onPointerLeave={() => hold('down', false)}>↓</button>
-        <button type="button" className="is-jump" aria-label="Pular" onPointerDown={() => hold('jump', true)} onPointerUp={() => hold('jump', false)} onPointerLeave={() => hold('jump', false)}>Pular</button>
+      <div
+        ref={playfieldRef}
+        className={`jogo-playfield${expanded ? ' is-expanded' : ''}${hud.fly ? ' is-flight' : ''}`}
+      >
+        <div className="jogo-toolbar">
+          <div className="jogo-hud">
+            <span>Fase {hud.phase}/{hud.phases} · {hud.name}</span>
+            <span>Moedas {hud.coins}/{hud.total}</span>
+            {hud.checkpoint > 0 ? <span>Checkpoint {hud.checkpoint}/{hud.checkpoints}</span> : null}
+          </div>
+          <div className="jogo-actions">
+            <button type="button" className="jogo-expand" onClick={(event) => changeLayout(event, toggleFullscreen)}>
+              {expanded ? 'Sair da tela inteira' : 'Tela inteira'}
+            </button>
+            <button type="button" aria-pressed={direct} onClick={(event) => changeLayout(event, () => setDirect(!direct))}>
+              {direct ? 'Controle: Toques' : 'Controle: Botões'}
+            </button>
+            <button type="button" aria-pressed={soundEnabled} onClick={toggleSound}>Som</button>
+            <button type="button" aria-label="Voltar à fase 1" onClick={(event) => changeLayout(event, () => { reset.current = true })}>Fase 1 ↺</button>
+            {hud.waiting ? <button type="button" onClick={(event) => changeLayout(event, () => { unlockAudio(); retry.current = true })}>Continuar</button> : null}
+          </div>
+        </div>
+        <p className="jogo-rotate">Vire o celular de lado para ter mais espaço.</p>
+        <div className="jogo-board">
+          <div className="jogo-stage">
+            <canvas
+              ref={canvasRef}
+              className="jogo-screen"
+              tabIndex={0}
+              aria-label={hud.fly ? 'Toque ou pressione Espaço para bater a asa.' : 'Use as setas para mover e Espaço para pular.'}
+              aria-describedby={direct && !hud.fly ? 'jogo-touch-help' : undefined}
+              onPointerDown={startCanvasPointer}
+              {...releaseEvents}
+            />
+            {direct && <>
+              {!hud.fly && (
+                <p id="jogo-touch-help" hidden>
+                  Na metade esquerda, segure em ← ou → para mover ou toque embaixo para agachar. Na metade direita, toque para pular.
+                </p>
+              )}
+              <div className="jogo-touch-hints" aria-hidden="true">
+                {hud.fly ? <span>Toque para bater a asa</span> : <>
+                  <span className="jogo-touch-left">←</span>
+                  <span className="jogo-touch-right">→</span>
+                  <span className="jogo-touch-jump">Pular</span>
+                  <span className="jogo-touch-down">Agachar</span>
+                </>}
+              </div>
+            </>}
+          </div>
+          {!direct && (
+            <div className="jogo-pad" role="group" aria-label="Controles do jogo">
+              {!hud.fly && (
+                <div className="jogo-pad-movement">
+                  {padButton('left', 'Esquerda', '←')}
+                  {padButton('right', 'Direita', '→')}
+                  {padButton('down', 'Agachar', '↓')}
+                </div>
+              )}
+              {padButton('jump', hud.fly ? 'Bater asa' : 'Pular', hud.fly ? 'Bater asa' : 'Pular')}
+            </div>
+          )}
+        </div>
+        <p className="jogo-status" role="status">{hud.status}</p>
       </div>
       <p className="jogo-help">Use setas ou WASD. Segure Espaço para pular mais alto. No céu, toque, Espaço ou seta para cima bate a asa. Ao perder as três vidas, recupere os corações no último checkpoint ou no começo da fase atual, sem gastar moedas.</p>
     </main>
