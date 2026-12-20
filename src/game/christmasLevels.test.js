@@ -23,16 +23,22 @@ for (const level of CHRISTMAS_LEVELS) {
     })
   })
 
-  test(`${level.name} has clear respawns, grounded obstacles and a reachable finish`, () => {
-    const [floor, ...solids] = level.platforms
+  test(`${level.name} has a physical break for every visible gap and safe respawns`, () => {
+    const floor = level.platforms.filter(({ y, oneWay }) => y === GROUND && !oneWay)
+    const solids = level.platforms.filter(({ sprite, oneWay }) => sprite && !oneWay)
     const hazards = level.hazards ?? []
     const obstacles = [...solids, ...hazards]
-    assert.equal(floor.y, GROUND)
-    assert.equal(floor.x, 0)
-    assert.ok(floor.w >= level.end && level.flagX < level.end)
+    assert.equal(floor[0].x, 0)
+    assert.equal(floor.at(-1).x + floor.at(-1).w, level.end)
+    assert.equal(floor.length, level.gaps.length + 1)
+    level.gaps.forEach(([left, right], index) => {
+      assert.equal(floor[index].x + floor[index].w, left)
+      assert.equal(floor[index + 1].x, right)
+      assert.ok(right > left)
+    })
 
     for (const x of [120, ...level.checkpoints, level.flagX]) {
-      assert.ok(x > 20 && x < level.end - 20)
+      assert.ok(floor.some((bank) => x - 20 > bank.x && x + 20 < bank.x + bank.w))
       assert.ok(obstacles.every(({ sprite }) => x + 20 < sprite.x || x - 20 > sprite.x + sprite.w))
     }
 
@@ -45,6 +51,19 @@ for (const level of CHRISTMAS_LEVELS) {
     }
   })
 
+  test(`${level.name} keeps ledge collisions within their visible sprites`, () => {
+    for (const ledge of level.platforms.filter(({ oneWay }) => oneWay)) {
+      const { x, y, w, h } = ledge
+      const art = ledge.sprite ?? level.platforms.find(({ sprite }) => sprite?.src.endsWith('/escada.png')).sprite
+      assert.ok(x >= art.x && x + w <= art.x + art.w)
+      assert.ok(y >= art.y && y + h <= art.y + art.h)
+      if (!art.src.endsWith('/escada.png')) {
+        assert.ok(y - art.y <= 2)
+        assert.ok(level.gaps.some(([left, right]) => x >= left && x + w <= right))
+      }
+    }
+  })
+
   test(`${level.name} references existing backgrounds and individual sprites`, () => {
     const obstacles = [...level.platforms.filter(({ sprite }) => sprite), ...(level.hazards ?? [])]
     for (const src of [level.background, ...obstacles.map(({ sprite }) => sprite.src)]) {
@@ -52,3 +71,11 @@ for (const level of CHRISTMAS_LEVELS) {
     }
   })
 }
+
+test('Farol uses separate one-way surfaces for both visible stair treads', () => {
+  const { platforms } = CHRISTMAS_LEVELS.at(-1)
+  const lower = platforms.find(({ sprite }) => sprite?.src.endsWith('/escada.png'))
+  const upper = platforms.find(({ collisionOnly }) => collisionOnly)
+  assert.ok(lower.oneWay && upper.oneWay)
+  assert.ok(lower.x + lower.w < upper.x && upper.y < lower.y)
+})

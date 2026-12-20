@@ -5,7 +5,7 @@ import { GameResults } from '../components/game/GameResults'
 import { CHALLENGE_LEVELS, GROUND, ground, platform as step } from '../game/challengeLevels'
 import { drawChallengeObstacle, drawChallengeScenery } from '../game/challengeScenery'
 import { CHRISTMAS_LEVELS } from '../game/christmasLevels'
-import { drawChristmasBackground, drawChristmasObstacle, preloadChristmasScenery } from '../game/christmasScenery'
+import { drawChristmasBackground, drawChristmasObstacle, drawChristmasPits, preloadChristmasScenery } from '../game/christmasScenery'
 import { createGameInput, groundVelocity, touchAction } from '../game/gameInput'
 import { useGameFullscreen } from '../game/useGameFullscreen'
 import { createGameAudio, readSoundPreference, saveSoundPreference } from '../utils/gameAudio'
@@ -808,7 +808,9 @@ export function Jogo() {
         if (level.theme) drawChallengeScenery(context, level, camera, VIEW_W, VIEW_H, clock)
       }
 
+      if (level.gaps) drawChristmasPits(context, level.gaps, camera, VIEW_W, VIEW_H)
       level.platforms.forEach((platform) => {
+        if (platform.collisionOnly) return
         if (platform.sprite) {
           drawChristmasObstacle(context, platform, camera, VIEW_W)
           return
