@@ -6,15 +6,19 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck:juna-city": "tsc -p src/games/juna-city/tsconfig.json"
   },
   "dependencies": {
+    "phaser": "3.90.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.6"
   },
   "devDependencies": {
+    "@types/react": "19.3.4",
     "@vitejs/plugin-react": "^5.1.1",
+    "typescript": "5.8.3",
     "vite": "^7.2.4"
   }
 }

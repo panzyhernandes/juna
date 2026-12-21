@@ -1,0 +1,418 @@
+{
+  "grid": 32,
+  "props": [
+    {
+      "key": "small-tree",
+      "image": "vegetation/small-tree.png",
+      "width": 64,
+      "height": 64,
+      "category": "vegetation"
+    },
+    {
+      "key": "leafy-tree",
+      "image": "vegetation/leafy-tree.png",
+      "width": 96,
+      "height": 96,
+      "category": "vegetation"
+    },
+    {
+      "key": "flowering-tree",
+      "image": "vegetation/flowering-tree.png",
+      "width": 96,
+      "height": 96,
+      "category": "vegetation"
+    },
+    {
+      "key": "pine",
+      "image": "vegetation/pine.png",
+      "width": 64,
+      "height": 96,
+      "category": "vegetation"
+    },
+    {
+      "key": "palm",
+      "image": "vegetation/palm.png",
+      "width": 64,
+      "height": 96,
+      "category": "vegetation"
+    },
+    {
+      "key": "bush",
+      "image": "vegetation/bush.png",
+      "width": 32,
+      "height": 32,
+      "category": "vegetation"
+    },
+    {
+      "key": "flower-bed",
+      "image": "vegetation/flower-bed.png",
+      "width": 64,
+      "height": 32,
+      "category": "vegetation"
+    },
+    {
+      "key": "potted-plant",
+      "image": "vegetation/potted-plant.png",
+      "width": 32,
+      "height": 32,
+      "category": "vegetation"
+    },
+    {
+      "key": "hedge",
+      "image": "vegetation/hedge.png",
+      "width": 64,
+      "height": 32,
+      "category": "vegetation"
+    },
+    {
+      "key": "grass-patch",
+      "image": "vegetation/grass-patch.png",
+      "width": 32,
+      "height": 32,
+      "category": "vegetation"
+    },
+    {
+      "key": "modern-lamp",
+      "image": "lighting-signs/modern-lamp.png",
+      "width": 32,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "classic-lamp",
+      "image": "lighting-signs/classic-lamp.png",
+      "width": 32,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "double-lamp",
+      "image": "lighting-signs/double-lamp.png",
+      "width": 64,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "traffic-light",
+      "image": "lighting-signs/traffic-light.png",
+      "width": 32,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "pedestrian-signal",
+      "image": "lighting-signs/pedestrian-signal.png",
+      "width": 32,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "street-sign",
+      "image": "lighting-signs/street-sign.png",
+      "width": 32,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "direction-sign",
+      "image": "lighting-signs/direction-sign.png",
+      "width": 32,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "bus-stop-sign",
+      "image": "lighting-signs/bus-stop-sign.png",
+      "width": 32,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "shop-sign",
+      "image": "lighting-signs/shop-sign.png",
+      "width": 64,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "neon-handbag",
+      "image": "lighting-signs/neon-handbag.png",
+      "width": 64,
+      "height": 64,
+      "category": "lighting-signs"
+    },
+    {
+      "key": "compact",
+      "image": "vehicles/compact.png",
+      "width": 64,
+      "height": 96,
+      "category": "vehicles"
+    },
+    {
+      "key": "sedan",
+      "image": "vehicles/sedan.png",
+      "width": 64,
+      "height": 96,
+      "category": "vehicles"
+    },
+    {
+      "key": "sports-car",
+      "image": "vehicles/sports-car.png",
+      "width": 64,
+      "height": 96,
+      "category": "vehicles"
+    },
+    {
+      "key": "suv",
+      "image": "vehicles/suv.png",
+      "width": 64,
+      "height": 96,
+      "category": "vehicles"
+    },
+    {
+      "key": "delivery-van",
+      "image": "vehicles/delivery-van.png",
+      "width": 64,
+      "height": 96,
+      "category": "vehicles"
+    },
+    {
+      "key": "flatbed-truck",
+      "image": "vehicles/flatbed-truck.png",
+      "width": 64,
+      "height": 128,
+      "category": "vehicles"
+    },
+    {
+      "key": "motorcycle",
+      "image": "vehicles/motorcycle.png",
+      "width": 32,
+      "height": 64,
+      "category": "vehicles"
+    },
+    {
+      "key": "bicycle",
+      "image": "vehicles/bicycle.png",
+      "width": 32,
+      "height": 64,
+      "category": "vehicles"
+    },
+    {
+      "key": "city-bus",
+      "image": "vehicles/city-bus.png",
+      "width": 64,
+      "height": 160,
+      "category": "vehicles"
+    },
+    {
+      "key": "wood-bench",
+      "image": "street-furniture/wood-bench.png",
+      "width": 64,
+      "height": 32,
+      "category": "street-furniture"
+    },
+    {
+      "key": "metal-bench",
+      "image": "street-furniture/metal-bench.png",
+      "width": 64,
+      "height": 32,
+      "category": "street-furniture"
+    },
+    {
+      "key": "trash-bin",
+      "image": "street-furniture/trash-bin.png",
+      "width": 32,
+      "height": 32,
+      "category": "street-furniture"
+    },
+    {
+      "key": "recycling-bin",
+      "image": "street-furniture/recycling-bin.png",
+      "width": 32,
+      "height": 32,
+      "category": "street-furniture"
+    },
+    {
+      "key": "bus-shelter",
+      "image": "street-furniture/bus-shelter.png",
+      "width": 96,
+      "height": 64,
+      "category": "street-furniture"
+    },
+    {
+      "key": "bike-rack",
+      "image": "street-furniture/bike-rack.png",
+      "width": 64,
+      "height": 32,
+      "category": "street-furniture"
+    },
+    {
+      "key": "mailbox",
+      "image": "street-furniture/mailbox.png",
+      "width": 32,
+      "height": 64,
+      "category": "street-furniture"
+    },
+    {
+      "key": "phone-booth",
+      "image": "street-furniture/phone-booth.png",
+      "width": 32,
+      "height": 64,
+      "category": "street-furniture"
+    },
+    {
+      "key": "fountain",
+      "image": "street-furniture/fountain.png",
+      "width": 64,
+      "height": 64,
+      "category": "street-furniture"
+    },
+    {
+      "key": "street-planter",
+      "image": "street-furniture/street-planter.png",
+      "width": 64,
+      "height": 32,
+      "category": "street-furniture"
+    },
+    {
+      "key": "cafe-table",
+      "image": "commercial/cafe-table.png",
+      "width": 32,
+      "height": 32,
+      "category": "commercial"
+    },
+    {
+      "key": "cafe-chair",
+      "image": "commercial/cafe-chair.png",
+      "width": 32,
+      "height": 32,
+      "category": "commercial"
+    },
+    {
+      "key": "parasol",
+      "image": "commercial/parasol.png",
+      "width": 64,
+      "height": 64,
+      "category": "commercial"
+    },
+    {
+      "key": "folded-display",
+      "image": "commercial/folded-display.png",
+      "width": 64,
+      "height": 64,
+      "category": "commercial"
+    },
+    {
+      "key": "garment-rail",
+      "image": "commercial/garment-rail.png",
+      "width": 64,
+      "height": 64,
+      "category": "commercial"
+    },
+    {
+      "key": "flower-pot",
+      "image": "commercial/flower-pot.png",
+      "width": 32,
+      "height": 32,
+      "category": "commercial"
+    },
+    {
+      "key": "shopping-cart",
+      "image": "commercial/shopping-cart.png",
+      "width": 32,
+      "height": 64,
+      "category": "commercial"
+    },
+    {
+      "key": "promo-board",
+      "image": "commercial/promo-board.png",
+      "width": 32,
+      "height": 64,
+      "category": "commercial"
+    },
+    {
+      "key": "string-lights",
+      "image": "commercial/string-lights.png",
+      "width": 96,
+      "height": 32,
+      "category": "commercial"
+    },
+    {
+      "key": "outdoor-seating",
+      "image": "commercial/outdoor-seating.png",
+      "width": 96,
+      "height": 64,
+      "category": "commercial"
+    },
+    {
+      "key": "crate",
+      "image": "industrial/crate.png",
+      "width": 32,
+      "height": 32,
+      "category": "industrial"
+    },
+    {
+      "key": "pallet",
+      "image": "industrial/pallet.png",
+      "width": 64,
+      "height": 32,
+      "category": "industrial"
+    },
+    {
+      "key": "barrel",
+      "image": "industrial/barrel.png",
+      "width": 32,
+      "height": 32,
+      "category": "industrial"
+    },
+    {
+      "key": "container",
+      "image": "industrial/container.png",
+      "width": 128,
+      "height": 64,
+      "category": "industrial"
+    },
+    {
+      "key": "dumpster",
+      "image": "industrial/dumpster.png",
+      "width": 64,
+      "height": 64,
+      "category": "industrial"
+    },
+    {
+      "key": "storage-box",
+      "image": "industrial/storage-box.png",
+      "width": 32,
+      "height": 32,
+      "category": "industrial"
+    },
+    {
+      "key": "generator",
+      "image": "industrial/generator.png",
+      "width": 64,
+      "height": 64,
+      "category": "industrial"
+    },
+    {
+      "key": "transformer",
+      "image": "industrial/transformer.png",
+      "width": 64,
+      "height": 64,
+      "category": "industrial"
+    },
+    {
+      "key": "pipe-elbow",
+      "image": "industrial/pipe-elbow.png",
+      "width": 64,
+      "height": 64,
+      "category": "industrial"
+    },
+    {
+      "key": "barrier",
+      "image": "industrial/barrier.png",
+      "width": 64,
+      "height": 32,
+      "category": "industrial"
+    }
+  ]
+}

@@ -1,0 +1,1081 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "Juna City Urban Props",
+  "tilewidth": 128,
+  "tileheight": 160,
+  "tilecount": 59,
+  "columns": 0,
+  "margin": 0,
+  "spacing": 0,
+  "objectalignment": "bottom",
+  "grid": {
+    "orientation": "orthogonal",
+    "width": 32,
+    "height": 32
+  },
+  "tiles": [
+    {
+      "id": 0,
+      "image": "vegetation/small-tree.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "small-tree"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "image": "vegetation/leafy-tree.png",
+      "imagewidth": 96,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "leafy-tree"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "image": "vegetation/flowering-tree.png",
+      "imagewidth": 96,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "flowering-tree"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "image": "vegetation/pine.png",
+      "imagewidth": 64,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pine"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "image": "vegetation/palm.png",
+      "imagewidth": 64,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "palm"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "image": "vegetation/bush.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "bush"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "image": "vegetation/flower-bed.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "flower-bed"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "vegetation/potted-plant.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "potted-plant"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "image": "vegetation/hedge.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "hedge"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "image": "vegetation/grass-patch.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "grass-patch"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vegetation"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "image": "lighting-signs/modern-lamp.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "modern-lamp"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "image": "lighting-signs/classic-lamp.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "classic-lamp"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "image": "lighting-signs/double-lamp.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "double-lamp"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "image": "lighting-signs/traffic-light.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "traffic-light"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "image": "lighting-signs/pedestrian-signal.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pedestrian-signal"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "image": "lighting-signs/street-sign.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "street-sign"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "image": "lighting-signs/direction-sign.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "direction-sign"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "image": "lighting-signs/bus-stop-sign.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "bus-stop-sign"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "image": "lighting-signs/shop-sign.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "shop-sign"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "image": "lighting-signs/neon-handbag.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "neon-handbag"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "lighting-signs"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "image": "vehicles/compact.png",
+      "imagewidth": 64,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "compact"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "image": "vehicles/sedan.png",
+      "imagewidth": 64,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "sedan"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "image": "vehicles/sports-car.png",
+      "imagewidth": 64,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "sports-car"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "image": "vehicles/suv.png",
+      "imagewidth": 64,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "suv"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "image": "vehicles/delivery-van.png",
+      "imagewidth": 64,
+      "imageheight": 96,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "delivery-van"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "image": "vehicles/flatbed-truck.png",
+      "imagewidth": 64,
+      "imageheight": 128,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "flatbed-truck"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "image": "vehicles/motorcycle.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "motorcycle"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "image": "vehicles/bicycle.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "bicycle"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "image": "vehicles/city-bus.png",
+      "imagewidth": 64,
+      "imageheight": 160,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "city-bus"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "vehicles"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "image": "street-furniture/wood-bench.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "wood-bench"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "image": "street-furniture/metal-bench.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "metal-bench"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "image": "street-furniture/trash-bin.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "trash-bin"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "image": "street-furniture/recycling-bin.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "recycling-bin"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "image": "street-furniture/bus-shelter.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "bus-shelter"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "image": "street-furniture/bike-rack.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "bike-rack"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "image": "street-furniture/mailbox.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "mailbox"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "image": "street-furniture/phone-booth.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "phone-booth"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "image": "street-furniture/fountain.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "fountain"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "image": "street-furniture/street-planter.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "street-planter"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "street-furniture"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "image": "commercial/cafe-table.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "cafe-table"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "image": "commercial/cafe-chair.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "cafe-chair"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "image": "commercial/parasol.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "parasol"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "image": "commercial/folded-display.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "folded-display"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "image": "commercial/garment-rail.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "garment-rail"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "image": "commercial/flower-pot.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "flower-pot"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "image": "commercial/shopping-cart.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "shopping-cart"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "image": "commercial/promo-board.png",
+      "imagewidth": 32,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "promo-board"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "image": "commercial/string-lights.png",
+      "imagewidth": 96,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "string-lights"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "image": "commercial/outdoor-seating.png",
+      "imagewidth": 96,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "outdoor-seating"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "commercial"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "image": "industrial/crate.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "crate"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "image": "industrial/pallet.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pallet"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "image": "industrial/barrel.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "barrel"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "image": "industrial/container.png",
+      "imagewidth": 128,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "container"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "image": "industrial/dumpster.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "dumpster"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "image": "industrial/storage-box.png",
+      "imagewidth": 32,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "storage-box"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "image": "industrial/generator.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "generator"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "image": "industrial/transformer.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "transformer"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "image": "industrial/pipe-elbow.png",
+      "imagewidth": 64,
+      "imageheight": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pipe-elbow"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "image": "industrial/barrier.png",
+      "imagewidth": 64,
+      "imageheight": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "barrier"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "value": "industrial"
+        }
+      ]
+    }
+  ]
+}

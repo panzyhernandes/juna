@@ -1,0 +1,766 @@
+{
+  "name": "JunaCity",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 75,
+  "columns": 10,
+  "margin": 0,
+  "spacing": 0,
+  "image": "juna-city.png",
+  "imagewidth": 320,
+  "imageheight": 256,
+  "tiles": [
+    {
+      "id": 0,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-EW-plain"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NS-plain"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NE-plain"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-ES-plain"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-SW-plain"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NW-plain"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NES-plain"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-ESW-plain"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NSW-plain"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NEW-plain"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NESW-plain"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-EW-dash"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NS-dash"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NE-dash"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-ES-dash"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-SW-dash"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NW-dash"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NES-dash"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-ESW-dash"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NSW-dash"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NEW-dash"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NESW-dash"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-EW-yellow"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NS-yellow"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NE-yellow"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-ES-yellow"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-SW-yellow"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NW-yellow"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NES-yellow"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-ESW-yellow"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NSW-yellow"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NEW-yellow"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-NESW-yellow"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "asphalt-0"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "asphalt-1"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "asphalt-2"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pavement-slabs"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pavement-horizontal"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pavement-vertical"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pavement-curb-north"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pavement-curb-south"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pavement-curb-east"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pavement-curb-west"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "zebra-0"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "zebra-1"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "stop-line-0"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "stop-line-1"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "turn-arrow-0"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "turn-arrow-1"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "turn-arrow-2"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "turn-arrow-3"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "straight-arrow-0"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "straight-arrow-1"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "straight-arrow-2"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "straight-arrow-3"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "parking-bay-0"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "parking-bay-1"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "cycle-lane-0"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "cycle-lane-1"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "manhole"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "storm-drain-0"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "storm-drain-1"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "drainage-grate"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "cracked-asphalt"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "pothole"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "asphalt-repair"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "signal-red"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "signal-amber"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "signal-green"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "street-sign"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "road-sign"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "crossing-sign"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "bollard"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "traffic-barrier-0"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "properties": [
+        {
+          "name": "asset",
+          "type": "string",
+          "value": "traffic-barrier-1"
+        }
+      ]
+    }
+  ],
+  "type": "tileset",
+  "version": "1.10"
+}

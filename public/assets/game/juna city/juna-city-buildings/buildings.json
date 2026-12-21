@@ -1,0 +1,577 @@
+{
+  "grid": 32,
+  "buildings": [
+    {
+      "key": "clothing-boutique",
+      "image": "buildings/01-clothing-boutique.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 6,
+          "y": 93,
+          "width": 115,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 57,
+          "y": 124,
+          "width": 15,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "luxury-fashion",
+      "image": "buildings/02-luxury-fashion.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 6,
+          "y": 93,
+          "width": 116,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 56,
+          "y": 124,
+          "width": 16,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "streetwear",
+      "image": "buildings/03-streetwear.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 6,
+          "y": 93,
+          "width": 115,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 57,
+          "y": 124,
+          "width": 15,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "cosmetics",
+      "image": "buildings/04-cosmetics.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 6,
+          "y": 93,
+          "width": 116,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 56,
+          "y": 124,
+          "width": 16,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "jewelry-accessories",
+      "image": "buildings/05-jewelry-accessories.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 96,
+          "width": 120,
+          "height": 28
+        },
+        {
+          "name": "entrance",
+          "x": 56,
+          "y": 124,
+          "width": 16,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "shoes-handbags",
+      "image": "buildings/06-shoes-handbags.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 96,
+          "width": 120,
+          "height": 28
+        },
+        {
+          "name": "entrance",
+          "x": 56,
+          "y": 124,
+          "width": 16,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "beauty-salon",
+      "image": "buildings/07-beauty-salon.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 97,
+          "width": 120,
+          "height": 27
+        },
+        {
+          "name": "entrance",
+          "x": 56,
+          "y": 124,
+          "width": 16,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "hair-studio",
+      "image": "buildings/08-hair-studio.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 97,
+          "width": 120,
+          "height": 27
+        },
+        {
+          "name": "entrance",
+          "x": 56,
+          "y": 124,
+          "width": 16,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "fashion-atelier",
+      "image": "buildings/09-fashion-atelier.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 10,
+          "y": 93,
+          "width": 107,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 57,
+          "y": 124,
+          "width": 14,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "sewing-workshop",
+      "image": "buildings/10-sewing-workshop.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 9,
+          "y": 93,
+          "width": 109,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 57,
+          "y": 124,
+          "width": 15,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "photography-studio",
+      "image": "buildings/11-photography-studio.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 8,
+          "y": 93,
+          "width": 111,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 57,
+          "y": 124,
+          "width": 15,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "design-studio",
+      "image": "buildings/12-design-studio.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 7,
+          "y": 93,
+          "width": 114,
+          "height": 31
+        },
+        {
+          "name": "entrance",
+          "x": 57,
+          "y": 124,
+          "width": 15,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "modern-house",
+      "image": "buildings/13-modern-house.png",
+      "width": 96,
+      "height": 96,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 12,
+          "y": 70,
+          "width": 72,
+          "height": 22
+        },
+        {
+          "name": "entrance",
+          "x": 43,
+          "y": 92,
+          "width": 10,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "apartments",
+      "image": "buildings/14-apartments.png",
+      "width": 192,
+      "height": 160,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 33,
+          "y": 116,
+          "width": 125,
+          "height": 40
+        },
+        {
+          "name": "entrance",
+          "x": 88,
+          "y": 156,
+          "width": 17,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "coffee-shop",
+      "image": "buildings/15-coffee-shop.png",
+      "width": 96,
+      "height": 96,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 71,
+          "width": 88,
+          "height": 21
+        },
+        {
+          "name": "entrance",
+          "x": 42,
+          "y": 92,
+          "width": 12,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "restaurant",
+      "image": "buildings/16-restaurant.png",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 103,
+          "width": 120,
+          "height": 21
+        },
+        {
+          "name": "entrance",
+          "x": 56,
+          "y": 124,
+          "width": 16,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "supermarket",
+      "image": "buildings/17-supermarket.png",
+      "width": 192,
+      "height": 160,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 126,
+          "width": 184,
+          "height": 30
+        },
+        {
+          "name": "entrance",
+          "x": 84,
+          "y": 156,
+          "width": 24,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "shopping-mall",
+      "image": "buildings/18-shopping-mall.png",
+      "width": 192,
+      "height": 160,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 119,
+          "width": 184,
+          "height": 37
+        },
+        {
+          "name": "entrance",
+          "x": 84,
+          "y": 156,
+          "width": 24,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "textile-factory",
+      "image": "buildings/19-textile-factory.png",
+      "width": 224,
+      "height": 160,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 120,
+          "width": 216,
+          "height": 36
+        },
+        {
+          "name": "entrance",
+          "x": 98,
+          "y": 156,
+          "width": 29,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "production-factory",
+      "image": "buildings/20-production-factory.png",
+      "width": 224,
+      "height": 160,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 4,
+          "y": 121,
+          "width": 216,
+          "height": 35
+        },
+        {
+          "name": "entrance",
+          "x": 98,
+          "y": 156,
+          "width": 29,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "warehouse",
+      "image": "buildings/21-warehouse.png",
+      "width": 224,
+      "height": 160,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 10,
+          "y": 116,
+          "width": 203,
+          "height": 40
+        },
+        {
+          "name": "entrance",
+          "x": 165,
+          "y": 156,
+          "width": 27,
+          "height": 4
+        }
+      ]
+    },
+    {
+      "key": "abandoned-facility",
+      "image": "buildings/22-abandoned-facility.png",
+      "width": 224,
+      "height": 160,
+      "origin": [
+        0,
+        0
+      ],
+      "shapes": [
+        {
+          "name": "footprint",
+          "x": 25,
+          "y": 116,
+          "width": 174,
+          "height": 40
+        },
+        {
+          "name": "entrance",
+          "x": 101,
+          "y": 156,
+          "width": 23,
+          "height": 4
+        }
+      ]
+    }
+  ]
+}

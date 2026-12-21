@@ -1,0 +1,551 @@
+{
+  "grid": 32,
+  "props": [
+    {
+      "key": "small-wooden-table",
+      "image": "general-furniture/small-wooden-table.png",
+      "width": 32,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "modern-table",
+      "image": "general-furniture/modern-table.png",
+      "width": 64,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "dining-table",
+      "image": "general-furniture/dining-table.png",
+      "width": 96,
+      "height": 64,
+      "category": "general-furniture"
+    },
+    {
+      "key": "office-desk",
+      "image": "general-furniture/office-desk.png",
+      "width": 64,
+      "height": 64,
+      "category": "general-furniture"
+    },
+    {
+      "key": "wooden-chair",
+      "image": "general-furniture/wooden-chair.png",
+      "width": 32,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "modern-chair",
+      "image": "general-furniture/modern-chair.png",
+      "width": 32,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "sofa",
+      "image": "general-furniture/sofa.png",
+      "width": 96,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "armchair",
+      "image": "general-furniture/armchair.png",
+      "width": 64,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "bookshelf",
+      "image": "general-furniture/bookshelf.png",
+      "width": 64,
+      "height": 64,
+      "category": "general-furniture"
+    },
+    {
+      "key": "storage-cabinet",
+      "image": "general-furniture/storage-cabinet.png",
+      "width": 64,
+      "height": 64,
+      "category": "general-furniture"
+    },
+    {
+      "key": "drawer-cabinet",
+      "image": "general-furniture/drawer-cabinet.png",
+      "width": 64,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "floor-lamp",
+      "image": "general-furniture/floor-lamp.png",
+      "width": 32,
+      "height": 64,
+      "category": "general-furniture"
+    },
+    {
+      "key": "wall-mirror",
+      "image": "general-furniture/wall-mirror.png",
+      "width": 32,
+      "height": 64,
+      "category": "general-furniture"
+    },
+    {
+      "key": "decorative-plant",
+      "image": "general-furniture/decorative-plant.png",
+      "width": 32,
+      "height": 64,
+      "category": "general-furniture"
+    },
+    {
+      "key": "wall-clock",
+      "image": "general-furniture/wall-clock.png",
+      "width": 32,
+      "height": 32,
+      "category": "general-furniture"
+    },
+    {
+      "key": "clothing-rack-with-dresses",
+      "image": "fashion-boutique/clothing-rack-with-dresses.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "clothing-rack-with-shirts",
+      "image": "fashion-boutique/clothing-rack-with-shirts.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "clothing-rack-with-pants",
+      "image": "fashion-boutique/clothing-rack-with-pants.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "clothing-display-shelves",
+      "image": "fashion-boutique/clothing-display-shelves.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "shoe-display-shelves",
+      "image": "fashion-boutique/shoe-display-shelves.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "handbag-display-stand",
+      "image": "fashion-boutique/handbag-display-stand.png",
+      "width": 32,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "fashion-mannequin",
+      "image": "fashion-boutique/fashion-mannequin.png",
+      "width": 32,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "full-length-mirror",
+      "image": "fashion-boutique/full-length-mirror.png",
+      "width": 32,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "open-dressing-room-entrance",
+      "image": "fashion-boutique/open-dressing-room-entrance.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "closed-fitting-room-curtain",
+      "image": "fashion-boutique/closed-fitting-room-curtain.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "boutique-checkout-counter",
+      "image": "fashion-boutique/boutique-checkout-counter.png",
+      "width": 96,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "cash-register",
+      "image": "fashion-boutique/cash-register.png",
+      "width": 32,
+      "height": 32,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "boutique-display-table",
+      "image": "fashion-boutique/boutique-display-table.png",
+      "width": 64,
+      "height": 32,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "folded-clothes-shelves",
+      "image": "fashion-boutique/folded-clothes-shelves.png",
+      "width": 64,
+      "height": 64,
+      "category": "fashion-boutique"
+    },
+    {
+      "key": "lipstick-display-stand",
+      "image": "beauty-cosmetics/lipstick-display-stand.png",
+      "width": 32,
+      "height": 32,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "makeup-palette-display",
+      "image": "beauty-cosmetics/makeup-palette-display.png",
+      "width": 64,
+      "height": 32,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "foundation-shelves",
+      "image": "beauty-cosmetics/foundation-shelves.png",
+      "width": 64,
+      "height": 64,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "perfume-display-cabinet",
+      "image": "beauty-cosmetics/perfume-display-cabinet.png",
+      "width": 64,
+      "height": 64,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "cosmetic-counter",
+      "image": "beauty-cosmetics/cosmetic-counter.png",
+      "width": 96,
+      "height": 64,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "makeup-demonstration-table",
+      "image": "beauty-cosmetics/makeup-demonstration-table.png",
+      "width": 64,
+      "height": 64,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "illuminated-vanity-mirror",
+      "image": "beauty-cosmetics/illuminated-vanity-mirror.png",
+      "width": 64,
+      "height": 64,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "beauty-product-shelves",
+      "image": "beauty-cosmetics/beauty-product-shelves.png",
+      "width": 64,
+      "height": 64,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "makeup-storage-drawers",
+      "image": "beauty-cosmetics/makeup-storage-drawers.png",
+      "width": 64,
+      "height": 32,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "cosmetic-checkout-counter",
+      "image": "beauty-cosmetics/cosmetic-checkout-counter.png",
+      "width": 96,
+      "height": 64,
+      "category": "beauty-cosmetics"
+    },
+    {
+      "key": "jewelry-display-cabinet",
+      "image": "accessories/jewelry-display-cabinet.png",
+      "width": 64,
+      "height": 64,
+      "category": "accessories"
+    },
+    {
+      "key": "necklace-display-panel",
+      "image": "accessories/necklace-display-panel.png",
+      "width": 32,
+      "height": 64,
+      "category": "accessories"
+    },
+    {
+      "key": "bracelet-display-stand",
+      "image": "accessories/bracelet-display-stand.png",
+      "width": 32,
+      "height": 32,
+      "category": "accessories"
+    },
+    {
+      "key": "sunglasses-display",
+      "image": "accessories/sunglasses-display.png",
+      "width": 32,
+      "height": 64,
+      "category": "accessories"
+    },
+    {
+      "key": "handbag-shelves",
+      "image": "accessories/handbag-shelves.png",
+      "width": 64,
+      "height": 64,
+      "category": "accessories"
+    },
+    {
+      "key": "hat-display-stand",
+      "image": "accessories/hat-display-stand.png",
+      "width": 32,
+      "height": 64,
+      "category": "accessories"
+    },
+    {
+      "key": "watch-display-counter",
+      "image": "accessories/watch-display-counter.png",
+      "width": 64,
+      "height": 32,
+      "category": "accessories"
+    },
+    {
+      "key": "accessory-showcase",
+      "image": "accessories/accessory-showcase.png",
+      "width": 64,
+      "height": 64,
+      "category": "accessories"
+    },
+    {
+      "key": "small-glass-display-case",
+      "image": "accessories/small-glass-display-case.png",
+      "width": 32,
+      "height": 32,
+      "category": "accessories"
+    },
+    {
+      "key": "sewing-machine",
+      "image": "atelier/sewing-machine.png",
+      "width": 32,
+      "height": 32,
+      "category": "atelier"
+    },
+    {
+      "key": "fabric-cutting-table",
+      "image": "atelier/fabric-cutting-table.png",
+      "width": 96,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "fabric-rolls",
+      "image": "atelier/fabric-rolls.png",
+      "width": 32,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "thread-storage-shelf",
+      "image": "atelier/thread-storage-shelf.png",
+      "width": 64,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "sewing-mannequin",
+      "image": "atelier/sewing-mannequin.png",
+      "width": 32,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "dressmaking-table",
+      "image": "atelier/dressmaking-table.png",
+      "width": 96,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "design-desk",
+      "image": "atelier/design-desk.png",
+      "width": 64,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "fabric-cabinets",
+      "image": "atelier/fabric-cabinets.png",
+      "width": 64,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "clothes-hangers",
+      "image": "atelier/clothes-hangers.png",
+      "width": 32,
+      "height": 32,
+      "category": "atelier"
+    },
+    {
+      "key": "pattern-paper-table",
+      "image": "atelier/pattern-paper-table.png",
+      "width": 96,
+      "height": 64,
+      "category": "atelier"
+    },
+    {
+      "key": "storage-boxes",
+      "image": "atelier/storage-boxes.png",
+      "width": 64,
+      "height": 32,
+      "category": "atelier"
+    },
+    {
+      "key": "hairdresser-chair",
+      "image": "salon/hairdresser-chair.png",
+      "width": 32,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "hair-washing-station",
+      "image": "salon/hair-washing-station.png",
+      "width": 64,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "styling-mirror",
+      "image": "salon/styling-mirror.png",
+      "width": 32,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "salon-reception-desk",
+      "image": "salon/salon-reception-desk.png",
+      "width": 96,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "hair-product-shelves",
+      "image": "salon/hair-product-shelves.png",
+      "width": 64,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "hooded-hair-dryer-station",
+      "image": "salon/hooded-hair-dryer-station.png",
+      "width": 32,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "beauty-treatment-bed",
+      "image": "salon/beauty-treatment-bed.png",
+      "width": 96,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "makeup-chair",
+      "image": "salon/makeup-chair.png",
+      "width": 32,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "salon-storage-cabinet",
+      "image": "salon/salon-storage-cabinet.png",
+      "width": 64,
+      "height": 64,
+      "category": "salon"
+    },
+    {
+      "key": "cafe-table-and-chairs",
+      "image": "general-interiors/cafe-table-and-chairs.png",
+      "width": 96,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "restaurant-counter",
+      "image": "general-interiors/restaurant-counter.png",
+      "width": 96,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "kitchen-cabinets",
+      "image": "general-interiors/kitchen-cabinets.png",
+      "width": 96,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "refrigerator",
+      "image": "general-interiors/refrigerator.png",
+      "width": 32,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "office-workstation-desk",
+      "image": "general-interiors/office-workstation-desk.png",
+      "width": 64,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "office-swivel-chair",
+      "image": "general-interiors/office-swivel-chair.png",
+      "width": 32,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "industrial-workbench",
+      "image": "general-interiors/industrial-workbench.png",
+      "width": 96,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "warehouse-shelves",
+      "image": "general-interiors/warehouse-shelves.png",
+      "width": 96,
+      "height": 64,
+      "category": "general-interiors"
+    },
+    {
+      "key": "storage-crates",
+      "image": "general-interiors/storage-crates.png",
+      "width": 64,
+      "height": 32,
+      "category": "general-interiors"
+    },
+    {
+      "key": "industrial-cabinet",
+      "image": "general-interiors/industrial-cabinet.png",
+      "width": 64,
+      "height": 64,
+      "category": "general-interiors"
+    }
+  ]
+}
