@@ -29,7 +29,7 @@ const pixels = [
 ]
 
 export function npcArt(npc: Npc) {
-  const { hair, skin, outfit, accent } = npc.colors
+  const { hair = '#425668', skin = '#dca46f', outfit = '#507ead', accent = '#f2bb64' } = npc.colors ?? {}
   const colors: Record<string, string> = { H: hair, S: skin, C: outfit, A: accent, P: '#575073', K: '#332940', R: '#e48989' }
   const rects = pixels.flatMap((row, y) => Array.from(row, (pixel, x) => colors[pixel]
     ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[pixel]}"/>`

@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
+import { cityAssets } from '../config/assets'
 import type { Npc } from '../config/npcs'
 import { npcArt } from '../entities/npcArt'
+import { ensureNpcWalkAnims, NPC_FRAME, npcTexture } from '../entities/npcSprites'
 import { nearestTarget } from '../systems/interaction'
 import type { Interaction, Point, Target } from '../systems/interaction'
 import type { Movement } from '../systems/movement'
@@ -49,12 +51,22 @@ export abstract class WorldScene extends Phaser.Scene {
   }
 
   protected loadNpc(npc: Npc) {
-    const key = `npc-${npc.id}`
-    if (!this.textures.exists(key)) this.load.svg(key, npcArt(npc))
+    const key = npcTexture(npc)
+    if (this.textures.exists(key)) return
+    if (npc.sprite) {
+      this.load.spritesheet(key, cityAssets.npcs[npc.sprite], NPC_FRAME)
+      return
+    }
+    this.load.svg(key, npcArt(npc), { width: 32, height: 48 })
   }
 
   protected placeNpc(npc: Npc) {
-    this.add.image(npc.x, npc.y, `npc-${npc.id}`).setOrigin(0.5, 1).setDepth(npc.y)
+    ensureNpcWalkAnims(this, npc)
+    const texture = npcTexture(npc)
+    const actor = npc.sprite
+      ? this.add.sprite(npc.x, npc.y, texture, 0).setOrigin(0.5, 1)
+      : this.add.image(npc.x, npc.y, texture).setOrigin(0.5, 1)
+    actor.setDepth(npc.y)
     this.solid(npc.x - 8, npc.y - 12, 16, 12)
     this.addTarget({
       id: npc.id, kind: 'talk', label: npc.name, x: npc.x, y: npc.y, radius: 46,

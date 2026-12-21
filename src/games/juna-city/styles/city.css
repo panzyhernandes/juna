@@ -142,12 +142,21 @@
   gap: 12px;
 }
 
-.jc-dialogue-heading img {
+.jc-dialogue-heading img,
+.jc-portrait {
   box-sizing: content-box;
   padding: 2px 6px;
   background: #efe3fa;
   border-radius: 13px;
   image-rendering: pixelated;
+}
+
+.jc-portrait {
+  display: block;
+  width: 32px;
+  height: 48px;
+  background-position: 0 0;
+  background-size: 128px 192px;
 }
 
 .jc-dialogue-heading p { margin: 0; color: #665b78; font-size: 13px; }

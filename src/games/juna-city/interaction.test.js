@@ -5,7 +5,6 @@ import { cityAssets } from './config/assets.ts'
 import { ROOM_EXIT, ROOM_HEIGHT, ROOM_SPAWN, ROOM_WIDTH, rooms } from './config/interiors.ts'
 import { plazaNpc, shopNpcs } from './config/npcs.ts'
 import { buildings } from './config/plaza.ts'
-import { npcArt } from './entities/npcArt.ts'
 import { createInteraction, nearestTarget } from './systems/interaction.ts'
 
 const target = (id, x, y, radius, use = () => {}) => ({ id, kind: 'talk', label: id, x, y, radius, use })
@@ -65,11 +64,12 @@ test('every public shop has a room, dedicated NPC, safe spawn and existing furni
   }
 })
 
-test('NPC identities and portraits are distinct and every dialogue choice has a valid destination', () => {
+test('NPC sprites, identities and dialogue choices stay consistent', async () => {
   const npcs = [plazaNpc, ...Object.values(shopNpcs)]
   assert.equal(new Set(npcs.map((npc) => npc.id)).size, npcs.length)
-  assert.equal(new Set(npcs.map(npcArt)).size, npcs.length)
+  assert.equal(new Set(npcs.filter((npc) => npc.sprite).map((npc) => npc.sprite)).size, 6)
   for (const npc of npcs) {
+    if (npc.sprite) await access(new URL(`../../../public${cityAssets.npcs[npc.sprite]}`, import.meta.url))
     for (const entry of Object.values(npc.dialogue)) {
       assert.ok(entry.choices.length && entry.text.length)
       for (const { next } of entry.choices) assert.ok(!next || npc.dialogue[next])

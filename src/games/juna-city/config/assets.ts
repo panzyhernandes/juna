@@ -2,11 +2,20 @@ const root = '/assets/game/juna%20city'
 const buildings = `${root}/juna-city-buildings/buildings`
 const props = `${root}/juna-city-urban-props`
 const interiors = `${root}/juna-city-interiors`
+const characters = `${root}/juna-city-personagens`
 
 export const cityAssets = {
   tiles: `${root}/juna-city-tileset/juna-city.png`,
   walk: `${root}/juna-walk.png`,
   preview: `${root}/juna-city-interface/juna-city-ui/demo/assets/plaza.png`,
+  npcs: {
+    luna: `${characters}/luna-fotografa.png`,
+    yara: `${characters}/yara-estilista.png`,
+    mei: `${characters}/mei-maquiadora.png`,
+    nico: `${characters}/nico-designer-de-tenis.png`,
+    davi: `${characters}/davi-barista.png`,
+    celina: `${characters}/celina-costureira.png`,
+  },
   furniture: {
     dresses: `${interiors}/fashion-boutique/clothing-rack-with-dresses.png`,
     shirts: `${interiors}/fashion-boutique/clothing-rack-with-shirts.png`,
@@ -48,3 +57,4 @@ export const cityAssets = {
 
 export type SceneryKey = keyof typeof cityAssets.scenery
 export type FurnitureKey = keyof typeof cityAssets.furniture
+export type NpcSpriteKey = keyof typeof cityAssets.npcs

@@ -1,5 +1,6 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { npcArt } from '../entities/npcArt'
+import { npcPortraitUrl } from '../entities/npcSprites'
 import type { Conversation } from '../systems/interaction'
 
 type Props = {
@@ -12,7 +13,7 @@ export function NpcDialogue({ conversation, onChoose, onDismiss }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const firstReply = useRef<HTMLButtonElement>(null)
   const { npc, line } = conversation
-  const portrait = useMemo(() => npcArt(npc), [npc])
+  const portrait = npcPortraitUrl(npc)
   const entry = npc.dialogue[line]
 
   useLayoutEffect(() => {
@@ -37,7 +38,11 @@ export function NpcDialogue({ conversation, onChoose, onDismiss }: Props) {
       }}
     >
       <header className="jc-dialogue-heading">
-        <img src={portrait} width={32} height={48} alt="" />
+        {portrait ? (
+          <span className="jc-portrait" role="img" aria-hidden="true" style={{ backgroundImage: `url(${portrait})` }} />
+        ) : (
+          <img src={npcArt(npc)} width={32} height={48} alt="" />
+        )}
         <div>
           <p>{npc.role}</p>
           <h2 id="jc-speaker">{npc.name}</h2>
