@@ -82,7 +82,7 @@ export function GameCanvas() {
             <VirtualJoystick key={view.location} onMove={movement.joystick} size={110} disabled={!controlsReady} />
           </div>
         )}
-        {controlsReady && view.nearby && (
+        {controlsReady && view.nearby && view.nearby.kind === 'talk' && (
           <button className="jc-action" type="button" onClick={() => {
             focusStage()
             interaction.use()

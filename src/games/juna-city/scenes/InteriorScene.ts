@@ -66,9 +66,11 @@ export class InteriorScene extends WorldScene {
       use: () => {
         this.transfer('Praça Central')
         this.scene.stop()
+        const plaza = this.scene.get(PLAZA_KEY)
+        if (plaza instanceof WorldScene) plaza.disarmAutoEnter()
         this.scene.wake(PLAZA_KEY)
       },
-    }, ROOM_EXIT.x, ROOM_EXIT.y + 6, '↓')
+    })
     this.startWorld(name, ROOM_SPAWN, ROOM_WIDTH, ROOM_HEIGHT, '#41364e')
   }
 }

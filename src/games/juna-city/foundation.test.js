@@ -58,7 +58,7 @@ test('plaza has valid tile indices, walkable spawn and footprints inside the wor
 })
 
 test('every configured asset resolves directly from Vite public assets', async () => {
-  const { tiles, walk, preview, scenery, npcs } = cityAssets
-  await Promise.all([tiles, walk, preview, ...Object.values(scenery), ...Object.values(npcs)].map((url) =>
+  const { tiles, walk, grass, preview, scenery, npcs } = cityAssets
+  await Promise.all([tiles, walk, grass, preview, ...Object.values(scenery), ...Object.values(npcs)].map((url) =>
     access(new URL(`../../../public${url}`, import.meta.url))))
 })

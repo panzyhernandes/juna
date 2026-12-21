@@ -8,6 +8,7 @@ export const cityAssets = {
   tiles: `${root}/juna-city-tileset/juna-city.png`,
   walk: `${root}/juna-walk.png`,
   preview: `${root}/juna-city-interface/juna-city-ui/demo/assets/plaza.png`,
+  grass: `${props}/vegetation/hedge.png`,
   npcs: {
     luna: `${characters}/luna-fotografa.png`,
     yara: `${characters}/yara-estilista.png`,
@@ -48,7 +49,6 @@ export const cityAssets = {
     cafe: `${buildings}/15-coffee-shop.png`,
     tree: `${props}/vegetation/flowering-tree.png`,
     garden: `${props}/vegetation/flower-bed.png`,
-    hedge: `${props}/vegetation/hedge.png`,
     fountain: `${props}/street-furniture/fountain.png`,
     bench: `${props}/street-furniture/wood-bench.png`,
     lamp: `${props}/lighting-signs/classic-lamp.png`,

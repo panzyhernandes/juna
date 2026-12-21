@@ -2,6 +2,8 @@ import type { SceneryKey } from './assets'
 import type { ShopId } from './interiors'
 
 export const TILE = 32
+export const GRASS_TILE_WIDTH = 64
+export const GRASS_TILE_HEIGHT = 64
 export const COLUMNS = 48
 export const ROWS = 36
 export const WORLD_WIDTH = COLUMNS * TILE
@@ -18,6 +20,22 @@ const atlas = {
   northWest: 16,
   paving: 36,
   crosswalk: 43,
+}
+
+export function plazaGrass() {
+  const ground = plazaGround()
+  const columns = COLUMNS / 2
+  const rows = ROWS / 2
+  return Array.from({ length: rows }, (_, cy) =>
+    Array.from({ length: columns }, (_, cx) => {
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          if (ground[cy * 2 + dy][cx * 2 + dx] !== -1) return -1
+        }
+      }
+      return 0
+    }),
+  )
 }
 
 export function plazaGround() {
@@ -51,6 +69,13 @@ export const crosswalks = [
   { column: 24, row: 5, tile: atlas.crosswalk },
   { column: 24, row: 30, tile: atlas.crosswalk },
 ] as const
+
+// Zebra tiles are decals; render them on a layer above the road surface.
+export function plazaMarkings() {
+  const markings = Array.from({ length: ROWS }, () => Array.from({ length: COLUMNS }, () => -1))
+  for (const { column, row, tile } of crosswalks) markings[row][column] = tile
+  return markings
+}
 
 type Footprint = { x: number; y: number; width: number; height: number }
 type Building = {
@@ -103,8 +128,6 @@ export const props: readonly Prop[] = [
   { key: 'garden', column: 28, row: 20.6, solidWidth: 48, solidDepth: 17 },
   { key: 'garden', column: 17, row: 19, solidWidth: 48, solidDepth: 17 },
   { key: 'garden', column: 31, row: 19, solidWidth: 48, solidDepth: 17 },
-  { key: 'hedge', column: 16, row: 13.2, solidWidth: 44, solidDepth: 15 },
-  { key: 'hedge', column: 32, row: 13.2, solidWidth: 44, solidDepth: 15 },
   { key: 'lamp', column: 22, row: 21.2, solidWidth: 12, solidDepth: 9 },
   { key: 'lamp', column: 26, row: 21.2, solidWidth: 12, solidDepth: 9 },
   { key: 'lamp', column: 20, row: 14.6, solidWidth: 12, solidDepth: 9 },

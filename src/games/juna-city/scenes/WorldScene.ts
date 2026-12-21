@@ -25,6 +25,7 @@ export abstract class WorldScene extends Phaser.Scene {
   private readonly targets: Target[] = []
   private readonly markers = new Map<string, Phaser.GameObjects.Text>()
   private highlighted: Target | null = null
+  private autoEnterArmed = true
 
   constructor(key: string, protected readonly options: WorldOptions) {
     super(key)
@@ -34,6 +35,7 @@ export abstract class WorldScene extends Phaser.Scene {
     this.targets.length = 0
     this.markers.clear()
     this.highlighted = null
+    this.autoEnterArmed = true
     this.facing = 'down'
     this.changing = false
     this.walls = this.physics.add.staticGroup()
@@ -77,8 +79,15 @@ export abstract class WorldScene extends Phaser.Scene {
     }, npc.x, npc.y - 47, '…')
   }
 
-  protected addTarget(target: Target, markerX: number, markerY: number, symbol: string) {
+  disarmAutoEnter() {
+    this.autoEnterArmed = false
+  }
+
+  protected addTarget(target: Target): void
+  protected addTarget(target: Target, markerX: number, markerY: number, symbol: string): void
+  protected addTarget(target: Target, markerX?: number, markerY?: number, symbol?: string) {
     this.targets.push(target)
+    if (target.kind !== 'talk' || markerX === undefined || markerY === undefined || !symbol) return
     const marker = this.add.text(markerX, markerY, symbol, {
       fontFamily: 'sans-serif',
       fontSize: '13px',
@@ -161,7 +170,17 @@ export abstract class WorldScene extends Phaser.Scene {
       if (nearest) this.markers.get(nearest.id)?.setAlpha(1).setBackgroundColor('#f6d477')
       this.highlighted = nearest
     }
-    this.options.interaction.nearby(nearest)
+
+    const blocking = this.options.interaction.read().dialogue
+    const autoDoor = nearest?.kind === 'enter' || nearest?.kind === 'exit'
+    if (!autoDoor) this.autoEnterArmed = true
+    else if (this.autoEnterArmed && !blocking) {
+      this.autoEnterArmed = false
+      nearest.use()
+      return
+    }
+
+    this.options.interaction.nearby(autoDoor ? null : nearest)
   }
 
   private updateZoom({ width, height }: { width: number; height: number }) {
