@@ -1,3 +1,4 @@
+import Phaser from 'phaser'
 import { cityAssets } from '../config/assets'
 import { rooms } from '../config/interiors'
 import { plazaNpc } from '../config/npcs'
@@ -14,11 +15,14 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from '../config/plaza'
+import type { Target } from '../systems/interaction'
+import { bindPlazaLayout } from './plazaLayout'
 import { WorldScene } from './WorldScene'
 import type { WorldOptions } from './WorldScene'
 
-export const PLAZA_KEY = 'juna-city-plaza'
-export const INTERIOR_KEY = 'juna-city-interior'
+import { INTERIOR_KEY, PLAZA_KEY } from '../config/sceneKeys'
+
+export { INTERIOR_KEY, PLAZA_KEY }
 
 export class PlazaScene extends WorldScene {
   constructor(options: WorldOptions) {
@@ -75,35 +79,79 @@ export class PlazaScene extends WorldScene {
     }
     markingsLayer.setDepth(-1)
 
+    const layoutBuildings: Parameters<typeof bindPlazaLayout>[3]['buildings'] = []
+    const layoutProps: Parameters<typeof bindPlazaLayout>[3]['props'] = []
+
     for (const building of buildings) {
       const { left, top, key, width, footprint, shop } = building
       const foot = top + footprint.y + footprint.height
-      this.add.image(left, top, key).setOrigin(0).setDepth(foot)
-      this.solid(left + footprint.x, foot - footprint.height, footprint.width, footprint.height)
+      const image = this.add.image(left, top, key).setOrigin(0).setDepth(foot)
+      const zone = this.solid(left + footprint.x, foot - footprint.height, footprint.width, footprint.height)
       const center = left + width / 2
       const entrance = top + building.height
+      let door: Target | undefined
       if (shop) {
-        this.addTarget({
+        door = {
           id: `door-${shop}`, kind: 'enter', label: building.label,
           x: center, y: entrance + 14, radius: 40, minY: entrance - 2,
           use: () => {
             this.transfer(rooms[shop].name)
-            // Keep the outside world and exact door position alive.
             this.scene.sleep()
             this.scene.launch(INTERIOR_KEY, { shop })
           },
-        })
+        }
+        this.addTarget(door)
       }
+      layoutBuildings.push({
+        key, shop, label: building.label, left, top, width, height: building.height, footprint, image, zone, door,
+      })
     }
 
-    for (const prop of props) {
+    props.forEach((prop, index) => {
       const x = Math.round(prop.column * TILE)
       const y = Math.round(prop.row * TILE)
-      this.add.image(x, y, prop.key).setOrigin(0.5, 1).setDepth(y)
-      this.solid(x - prop.solidWidth / 2, y - prop.solidDepth, prop.solidWidth, prop.solidDepth)
+      const image = this.add.image(x, y, prop.key).setOrigin(0.5, 1).setDepth(y)
+      const zone = this.solid(x - prop.solidWidth / 2, y - prop.solidDepth, prop.solidWidth, prop.solidDepth)
+      layoutProps.push({
+        index, key: prop.key, solidWidth: prop.solidWidth, solidDepth: prop.solidDepth, image, zone,
+      })
+    })
+
+    const npcPlacement = this.placeNpc(plazaNpc)
+
+    if (this.options.layoutStore && this.options.architect) {
+      const layout = bindPlazaLayout(
+        this,
+        this.options.layoutStore,
+        plazaNpc,
+        {
+          buildings: layoutBuildings,
+          props: layoutProps,
+          npc: {
+            image: npcPlacement.actor,
+            zone: npcPlacement.zone,
+            target: npcPlacement.target,
+            marker: npcPlacement.marker,
+          },
+        },
+        (label) => this.options.onLayoutSelect?.(label),
+      )
+      this.options.architect.registerPlaza({
+        enable: () => {
+          layout.enable()
+          this.setArchitectPlazaView(true)
+        },
+        disable: () => {
+          layout.disable()
+          this.setArchitectPlazaView(false)
+        },
+      })
     }
 
-    this.placeNpc(plazaNpc)
+    this.events.on(Phaser.Scenes.Events.WAKE, () => {
+      if (this.options.architect?.read()) this.setArchitectPlazaView(true)
+    })
+
     this.startWorld('Praça Central', SPAWN, WORLD_WIDTH, WORLD_HEIGHT, '#2a6b3c')
     this.options.ready()
   }

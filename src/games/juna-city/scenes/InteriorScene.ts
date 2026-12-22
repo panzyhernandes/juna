@@ -2,7 +2,7 @@ import { cityAssets } from '../config/assets'
 import { ROOM_EXIT, ROOM_HEIGHT, ROOM_SPAWN, ROOM_WIDTH, rooms } from '../config/interiors'
 import type { ShopId } from '../config/interiors'
 import { shopNpcs } from '../config/npcs'
-import { INTERIOR_KEY, PLAZA_KEY } from './PlazaScene'
+import { INTERIOR_KEY, PLAZA_KEY } from '../config/sceneKeys'
 import { WorldScene } from './WorldScene'
 import type { WorldOptions } from './WorldScene'
 

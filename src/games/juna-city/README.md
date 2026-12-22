@@ -2,6 +2,8 @@
 
 A praça abre em `/game/juna-city`, pelo catálogo de Games. A página carrega sob demanda e o Phaser só é importado quando o canvas é montado.
 
+Na praça, use o botão **Arquiteto** (ou `/game/juna-city?layout`) para arrastar prédios, props e NPCs no desktop e no celular. **Copiar coordenadas** gera o texto para `config/plaza.ts` e `config/npcs.ts`. A tecla **F** (ou **Tela cheia**) amplia o canvas.
+
 - `config/plaza.ts`: grade de 32 px, ponto inicial, edifícios, portas e áreas sólidas. Grama da praça usa `juna-city-urban-props/vegetation/hedge.png` em mosaico; ruas e calçadas usam o tileset urbano.
 - `config/interiors.ts`: planta, cores, móveis e colisões dos cinco estabelecimentos.
 - `config/npcs.ts`: posições, papéis e diálogos dos seis NPCs, todos com sprites em `juna-city-personagens/`.

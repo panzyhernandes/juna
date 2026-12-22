@@ -5,7 +5,17 @@ import { npcArt } from '../entities/npcArt'
 import { ensureNpcWalkAnims, NPC_FRAME, npcTexture } from '../entities/npcSprites'
 import { nearestTarget } from '../systems/interaction'
 import type { Interaction, Point, Target } from '../systems/interaction'
+import type { ArchitectMode } from '../systems/architect'
 import type { Movement } from '../systems/movement'
+import type { LayoutStore } from '../systems/plazaLayout'
+import { PLAZA_KEY } from '../config/sceneKeys'
+
+type PlacedNpc = {
+  actor: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image
+  zone: Phaser.GameObjects.Zone
+  target: Target
+  marker?: Phaser.GameObjects.Text
+}
 
 const facings = ['down', 'up', 'left', 'right'] as const
 const speed = 136
@@ -13,6 +23,9 @@ const speed = 136
 export type WorldOptions = {
   movement: Movement
   interaction: Interaction
+  architect?: ArchitectMode
+  layoutStore?: LayoutStore
+  onLayoutSelect?: (label: string) => void
   ready: () => void
   fail: (message: string) => void
 }
@@ -62,21 +75,23 @@ export abstract class WorldScene extends Phaser.Scene {
     this.load.svg(key, npcArt(npc), { width: 32, height: 48 })
   }
 
-  protected placeNpc(npc: Npc) {
+  protected placeNpc(npc: Npc): PlacedNpc {
     ensureNpcWalkAnims(this, npc)
     const texture = npcTexture(npc)
     const actor = npc.sprite
       ? this.add.sprite(npc.x, npc.y, texture, 0).setOrigin(0.5, 1)
       : this.add.image(npc.x, npc.y, texture).setOrigin(0.5, 1)
     actor.setDepth(npc.y)
-    this.solid(npc.x - 8, npc.y - 12, 16, 12)
-    this.addTarget({
+    const zone = this.solid(npc.x - 8, npc.y - 12, 16, 12)
+    const target: Target = {
       id: npc.id, kind: 'talk', label: npc.name, x: npc.x, y: npc.y, radius: 46,
       use: () => {
         this.halt()
         this.options.interaction.talk(npc)
       },
-    }, npc.x, npc.y - 47, '…')
+    }
+    this.addTarget(target, npc.x, npc.y - 47, '…')
+    return { actor, zone, target, marker: this.markers.get(npc.id) }
   }
 
   disarmAutoEnter() {
@@ -112,15 +127,16 @@ export abstract class WorldScene extends Phaser.Scene {
       })
     })
 
+    const camera = this.cameras.main
+    camera.setBackgroundColor(background)
+
     const player = this.physics.add.sprite(spawn.x, spawn.y, 'city-player', 0)
     this.player = player
     player.setOrigin(0.5, 1).setDepth(spawn.y)
     player.setBodySize(14, 12, false).setOffset(9, 35).setCollideWorldBounds(true)
     if (this.walls) this.physics.add.collider(player, this.walls)
-
-    const camera = this.cameras.main
-    camera.setBackgroundColor(background)
-    camera.startFollow(player, true)
+    if (this.isArchitectPlaza()) this.setArchitectPlazaView(true)
+    else camera.startFollow(player, true)
     this.updateZoom(this.scale.gameSize)
     this.scale.on(Phaser.Scale.Events.RESIZE, this.updateZoom, this)
     const wake = () => {
@@ -147,9 +163,39 @@ export abstract class WorldScene extends Phaser.Scene {
   protected solid(left: number, top: number, width: number, height: number) {
     const zone = this.add.zone(left + width / 2, top + height / 2, width, height)
     this.walls?.add(zone)
+    return zone
+  }
+
+  protected isArchitectPlaza() {
+    return this.scene.key === PLAZA_KEY && (this.options.architect?.read() ?? false)
+  }
+
+  setArchitectPlazaView(on: boolean) {
+    const player = this.player
+    const camera = this.cameras.main
+    if (!player) return
+    this.halt()
+    if (on) {
+      camera.stopFollow()
+      player.setVisible(false)
+      player.setActive(false)
+      if (player.body) player.body.enable = false
+      for (const marker of this.markers.values()) marker.setVisible(false)
+    } else {
+      player.setVisible(true)
+      player.setActive(true)
+      if (player.body) player.body.enable = true
+      camera.startFollow(player, true)
+      for (const marker of this.markers.values()) marker.setVisible(true)
+    }
   }
 
   update() {
+    if (this.isArchitectPlaza()) {
+      this.updateLayoutCamera()
+      return
+    }
+
     const player = this.player
     if (!player || this.changing) return
 
@@ -196,5 +242,14 @@ export abstract class WorldScene extends Phaser.Scene {
   private halt() {
     this.options.movement.reset()
     this.player?.setVelocity(0, 0)
+  }
+
+  private updateLayoutCamera() {
+    const motion = this.options.movement.sample()
+    if (!motion) return
+    const camera = this.cameras.main
+    const step = 240 / camera.zoom
+    camera.scrollX += motion.x * step
+    camera.scrollY += motion.y * step
   }
 }

@@ -3,6 +3,8 @@ import { InteriorScene } from '../scenes/InteriorScene'
 import { PlazaScene } from '../scenes/PlazaScene'
 import type { Interaction } from '../systems/interaction'
 import type { Movement } from '../systems/movement'
+import type { ArchitectMode } from '../systems/architect'
+import type { LayoutStore } from '../systems/plazaLayout'
 
 // Phaser 3.90's VisibilityHandler installs permanent document/window handlers.
 // Scope that synchronous registration to this instance without changing Phaser
@@ -66,6 +68,9 @@ type Options = {
   host: HTMLDivElement
   movement: Movement
   interaction: Interaction
+  architect?: ArchitectMode
+  layoutStore?: LayoutStore
+  onLayoutSelect?: (label: string) => void
   signal: AbortSignal
   ready: () => void
   fail: (message: string) => void
@@ -73,7 +78,17 @@ type Options = {
 
 let idle = Promise.resolve()
 
-export async function mountCity({ host, movement, interaction, signal, ready, fail }: Options) {
+export async function mountCity({
+  host,
+  movement,
+  interaction,
+  architect,
+  layoutStore,
+  onLayoutSelect,
+  signal,
+  ready,
+  fail,
+}: Options) {
   // Serialize instances across route changes, even during asset loading.
   const previous = idle
   let release!: () => void
@@ -84,7 +99,7 @@ export async function mountCity({ host, movement, interaction, signal, ready, fa
     return
   }
 
-  const world = { movement, interaction, ready, fail }
+  const world = { movement, interaction, architect, layoutStore, onLayoutSelect, ready, fail }
   let game: CityGame
   try {
     game = new CityGame({
@@ -96,7 +111,7 @@ export async function mountCity({ host, movement, interaction, signal, ready, fa
       disableContextMenu: true,
       banner: false,
       audio: { noAudio: true },
-      input: { keyboard: false, mouse: false, touch: false, gamepad: false },
+      input: { keyboard: false, mouse: true, touch: true, gamepad: false },
       scale: {
         mode: Phaser.Scale.RESIZE,
         width: Math.max(1, host.clientWidth),
