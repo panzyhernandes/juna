@@ -136,33 +136,6 @@ export const collections = [
       { id: 'loid', name: 'JUNA Loid', detail: 'Azul • Os olhos do Loid', price: 94.9, visual: 'loid' }
     ]
   },
-  {
-    id: 'cabelo',
-    theme: 'hair',
-    eyebrow: 'LINHA CABELO',
-    title: 'A mecha',
-    count: '03 tintas de anime',
-    disclaimer: 'Inspiração no anime, sem vínculo oficial. Produtos e preços são fictícios.',
-    products: [
-      { id: 'raposa', name: 'JUNA Raposa', detail: 'Loiro • O loiro da raposa', price: 89.9, tag: 'NOVA LINHA', visual: 'lock' },
-      { id: 'neon', name: 'JUNA Néon', detail: 'Rosa • Mecha de néon', price: 99.9, visual: 'lock' },
-      { id: 'bruxa', name: 'JUNA Bruxa', detail: 'Verde • O verde da bruxa', price: 94.9, visual: 'lock' }
-    ]
-  },
-  {
-    id: 'cortes',
-    theme: 'cut',
-    eyebrow: 'LINHA CORTE',
-    title: 'O desenho',
-    count: '04 cortes de anime',
-    disclaimer: 'Inspiração no anime, sem vínculo oficial. Produtos e preços são fictícios.',
-    products: [
-      { id: 'franja', name: 'JUNA Franja', detail: 'Reta • A franja na testa', price: 79.9, tag: 'NOVO CORTE', visual: 'lock' },
-      { id: 'curto', name: 'JUNA Curto', detail: 'Chanel • Na altura do queixo', price: 84.9, visual: 'lock' },
-      { id: 'liso', name: 'JUNA Liso', detail: 'Liso • A mecha reta', price: 89.9, visual: 'lock' },
-      { id: 'cacheado', name: 'JUNA Cacheado', detail: 'Cachos • O cabelo todo enrolado', price: 99.9, visual: 'lock' }
-    ]
-  },
   ...wardrobeCollections
 ]
 

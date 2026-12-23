@@ -16,7 +16,6 @@ export function ProfileHeader({ user, saldo, postCount, itemCount, editing, onEd
             {editing ? 'Fechar' : 'Editar perfil'}
           </button>
         </div>
-        <p className="perfil-email">{user.email}</p>
         <ul className="perfil-stats">
           <li><strong>{saldo}</strong> moedas</li>
           {itemCount != null && <li><strong>{itemCount}</strong> itens</li>}

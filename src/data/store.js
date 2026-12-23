@@ -1,8 +1,6 @@
 import { coinPrice, collections } from './catalog.js'
 
 const categoryByCollection = {
-  cabelo: 'Cabelos',
-  cortes: 'Cabelos',
   'cabelos-peca': 'Cabelos',
   colecao: 'Olhos e lentes',
   cyber: 'Olhos e lentes',
