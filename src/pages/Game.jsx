@@ -1,6 +1,7 @@
 import { GameCard } from '../components/game/GameCard'
 import { games } from '../game/library'
 import { JunaCityCard } from '../games/juna-city/components/JunaCityCard'
+import { LearnCard } from '../games/juna-learn/components/LearnCard'
 
 export function Game() {
   return (
@@ -13,6 +14,7 @@ export function Game() {
       <section className="platform-game-list" aria-label="Jogos disponíveis">
         {games.map((game) => <GameCard key={game.id} game={game} showInstructions />)}
         <JunaCityCard />
+        <LearnCard showInstructions />
       </section>
     </main>
   )

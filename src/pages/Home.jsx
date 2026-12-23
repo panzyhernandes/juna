@@ -6,6 +6,7 @@ import { ProductCard } from '../components/store/ProductCard'
 import { wardrobeById } from '../data/catalog'
 import { featuredProducts } from '../data/store'
 import { games } from '../game/library'
+import { LearnCard } from '../games/juna-learn/components/LearnCard'
 import { outfitReady } from '../utils/avatarRender'
 
 const personalize = '/profile?tab=avatar'
@@ -69,7 +70,10 @@ export function Home() {
           <h2 id="home-games">Jogos em destaque</h2>
           <Link className="platform-link" to="/game">Todos os jogos →</Link>
         </header>
-        <div className="platform-game-list">{games.slice(0, 3).map((game) => <GameCard key={game.id} game={game} />)}</div>
+        <div className="platform-game-list">
+          {games.slice(0, 3).map((game) => <GameCard key={game.id} game={game} />)}
+          <LearnCard />
+        </div>
       </section>
       <MyAvatar outfit={outfit} />
       <section aria-labelledby="home-store">

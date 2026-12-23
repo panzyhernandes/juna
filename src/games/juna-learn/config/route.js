@@ -1,0 +1,1 @@
+export const JUNA_LEARN_PATH = '/game/juna-learn'

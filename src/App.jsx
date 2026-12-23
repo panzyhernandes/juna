@@ -10,6 +10,7 @@ import { Store, StoreTryOn } from './pages/Store'
 import { Game } from './pages/Game'
 import { games } from './game/library'
 import { JUNA_CITY_PATH } from './games/juna-city/config/route'
+import { JUNA_LEARN_PATH } from './games/juna-learn/config/route'
 import { Info } from './pages/Info'
 import { Colaboradoras } from './pages/Colaboradoras'
 import { Conta } from './pages/Conta'
@@ -19,6 +20,7 @@ import { collections } from './data/catalog'
 import { legacyHomeDestination } from './routes/legacy'
 
 const JunaCity = lazy(() => import('./games/juna-city'))
+const JunaLearn = lazy(() => import('./games/juna-learn'))
 const DevJoystick = import.meta.env.DEV ? lazy(() => import('./pages/DevJoystick')) : null
 const collectionIds = collections.map(({ id }) => id)
 
@@ -53,6 +55,7 @@ export function App() {
       '/store/provador': 'JUNA | Provador',
       '/game': 'JUNA | Games',
       [JUNA_CITY_PATH]: 'JUNA | Juna City',
+      [JUNA_LEARN_PATH]: 'JUNA | Juna Learn',
       '/profile': 'JUNA | Perfil',
       '/colaboradoras': 'JUNA | Colaboradoras',
       '/conta': 'JUNA | Conta',
@@ -78,6 +81,11 @@ export function App() {
         <Route path={JUNA_CITY_PATH} element={
           <Suspense fallback={<p role="status">Carregando Juna City…</p>}>
             <JunaCity />
+          </Suspense>
+        } />
+        <Route path={JUNA_LEARN_PATH} element={
+          <Suspense fallback={<p role="status">Carregando Juna Learn…</p>}>
+            <JunaLearn />
           </Suspense>
         } />
         {games.map(({ path, Player }) => <Route key={path} path={path} element={<Player />} />)}
