@@ -174,14 +174,158 @@
 }
 
 .jl-lesson-title {
-  font-size: 24px;
-  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--jl-muted);
+}
+
+.jl-mascot {
+  display: grid;
+  grid-template-columns: minmax(100px, 36%) 1fr;
+  gap: 12px 16px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.jl-mascot-img {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  object-fit: contain;
+  justify-self: center;
+}
+
+.jl-bubble {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 2px solid var(--jl-line);
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+}
+
+.jl-bubble::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  bottom: 28px;
+  border: 8px solid transparent;
+  border-right-color: var(--jl-line);
+}
+
+.jl-juna-says {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--jl-ink);
 }
 
 .jl-prompt {
-  font-size: 20px;
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.jl-exercise-body {
+  margin-top: 4px;
+}
+
+.jl-drag-hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--jl-muted);
+}
+
+.jl-drop-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 52px;
+  margin-bottom: 16px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #f7f7f7;
+  border: 2px dashed var(--jl-line);
+}
+
+.jl-drop-slot {
+  min-width: 56px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--jl-line);
+  background: #fff;
   font-weight: 700;
-  margin: 0 0 20px;
+  cursor: pointer;
+}
+
+.jl-drop-slot.is-target {
+  border-color: var(--jl-blue);
+  box-shadow: 0 0 0 2px rgba(28, 176, 246, 0.25);
+}
+
+.jl-drop-slot.is-filled {
+  border-color: var(--jl-green);
+  background: #f3ffe8;
+}
+
+.jl-chip--drag {
+  cursor: grab;
+  user-select: none;
+}
+
+.jl-chip--drag.is-selected {
+  border-color: var(--jl-blue);
+  background: #e8f7ff;
+  box-shadow: 0 0 0 2px rgba(28, 176, 246, 0.2);
+}
+
+.jl-type-field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.jl-type-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--jl-line);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.jl-type-input:focus {
+  outline: none;
+  border-color: var(--jl-blue);
+}
+
+.jl-actions--end {
+  justify-content: flex-end;
+}
+
+.jl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (max-width: 520px) {
+  .jl-mascot {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .jl-bubble::before {
+    display: none;
+  }
 }
 
 .jl-options {

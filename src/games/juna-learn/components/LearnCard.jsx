@@ -11,7 +11,7 @@ export function LearnCard({ showInstructions = false }) {
       <div>
         <p className="platform-kicker">Idiomas · Trilha · {learnRewards.phases} lições</p>
         <Heading>Juna Learn</Heading>
-        <p>Aprenda inglês com lições curtinhas, sequência de conquistas e corações como no Duolingo.</p>
+        <p>Aprenda a se apresentar em inglês com a Juna: arraste frases, escolha opções e digite suas respostas.</p>
         <p className="platform-reward">◉ Até {formatCoins(learnRewards.coins)} de bônus ao completar a trilha</p>
         {showInstructions && (
           <details>

@@ -13,15 +13,25 @@ test('curriculum has unique lesson ids and valid exercise answers', () => {
       for (const exercise of lesson.exercises) {
         if (exercise.type === 'choice') {
           assert.ok(exercise.answer >= 0 && exercise.answer < exercise.options.length)
-        } else {
+        } else if (exercise.type === 'order') {
           const pool = [...exercise.words].sort().join('|')
           const answer = [...exercise.answer].sort().join('|')
           assert.equal(pool, answer)
+        } else if (exercise.type === 'type') {
+          assert.ok(exercise.answer.trim().length > 0)
+        } else {
+          assert.fail(`tipo desconhecido em ${lesson.id}`)
         }
       }
     }
   }
   assert.equal(learnRewards.phases, allLessons().length)
+})
+
+test('unit 1 has ten introduction steps', () => {
+  const unit = units.find((item) => item.id === 'unit-hello')
+  assert.ok(unit)
+  assert.equal(unit.lessons.length, 10)
 })
 
 test('progress unlocks lessons in order', () => {
@@ -36,8 +46,8 @@ test('progress unlocks lessons in order', () => {
 })
 
 test('readProgress survives roundtrip', () => {
-  writeProgress({ xp: 20, completedLessonIds: ['hello-1'] })
+  writeProgress({ xp: 20, completedLessonIds: ['intro-1'] })
   const saved = readProgress()
   assert.equal(saved.xp, 20)
-  assert.deepEqual(saved.completedLessonIds, ['hello-1'])
+  assert.deepEqual(saved.completedLessonIds, ['intro-1'])
 })

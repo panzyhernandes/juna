@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { lessonById } from './config/curriculum'
 import { registerPracticeDay, readProgress } from './systems/progress'
 import { LessonSession } from './components/LessonSession'
+import { JunaMascot } from './components/JunaMascot'
 import { LearnStats, PathView } from './components/PathView'
 import './styles/learn.css'
 
@@ -44,6 +45,7 @@ export default function JunaLearnPage() {
         <LessonSession lesson={activeLesson} onExit={exitLesson} onComplete={onComplete} />
       ) : (
         <>
+          <JunaMascot line="Oi! Siga as bolinhas verdes — na Unidade 1 você aprende a se apresentar em inglês." />
           <LearnStats progress={progress} />
           <PathView progress={progress} onStartLesson={startLesson} />
         </>
