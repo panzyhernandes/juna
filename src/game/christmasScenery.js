@@ -17,12 +17,14 @@ function isReady(image) {
 }
 
 export function preloadChristmasScenery(level) {
-  if (!level?.background) return
-  getImage(level.background)
-  level.platforms.forEach(({ sprite }) => {
+  if (!level) return
+  if (level.background) getImage(level.background)
+  level.platforms?.forEach(({ sprite }) => {
     if (sprite) getImage(sprite.src)
   })
-  level.hazards?.forEach(({ sprite }) => getImage(sprite.src))
+  level.hazards?.forEach(({ sprite }) => {
+    if (sprite) getImage(sprite.src)
+  })
 }
 
 export function drawChristmasBackground(context, src, width, height) {

@@ -4,6 +4,7 @@ import { VirtualJoystick } from '../components/game/VirtualJoystick'
 import { GameResults } from '../components/game/GameResults'
 import { CHALLENGE_LEVELS, GROUND, ground, platform as step } from '../game/challengeLevels'
 import { drawChallengeObstacle, drawChallengeScenery } from '../game/challengeScenery'
+import { DAY_LEVEL } from '../game/dayLevels'
 import { CHRISTMAS_LEVELS } from '../game/christmasLevels'
 import { drawChristmasBackground, drawChristmasObstacle, drawChristmasPits, preloadChristmasScenery } from '../game/christmasScenery'
 import { createGameInput, groundVelocity, touchAction } from '../game/gameInput'
@@ -39,57 +40,7 @@ function flightCoins(count, start, gap, base, amp, freq) {
 
 const LEVELS = [
   ...CHRISTMAS_LEVELS,
-  {
-    name: 'O dia',
-    blurb: 'Corre até a bandeira.',
-    sky: ['#d9ecff', '#f7e7ff'],
-    hill: '#f3b3d8',
-    cloud: 'rgba(255, 255, 255, .85)',
-    dirt: '#5b463c',
-    grass: '#7dba6a',
-    brick: '#ff4d8d',
-    brickTop: '#ffd0e2',
-    flag: '#ff4d8d',
-    platforms: [
-      ground(0, 720),
-      ground(840, 420),
-      step(1100, 330),
-      step(1320, 250),
-      ground(1560, 700),
-      step(2380, 350),
-      step(2580, 270),
-      step(2780, 340, 180),
-      ground(3000, 520),
-      ground(3640, 260),
-      step(3980, 330),
-      step(4180, 240),
-      step(4380, 320),
-      ground(4580, 820),
-      step(5520, 360, 180),
-      step(5740, 290, 180),
-      step(5960, 220, 180),
-      ground(6180, 900)
-    ],
-    coins: [
-      [290, 300],
-      [780, 280],
-      [1140, 270],
-      [1840, 290],
-      [2420, 290],
-      [2820, 280],
-      [3260, 290],
-      [3700, 270],
-      [4220, 180],
-      [5000, 290],
-      [5560, 300],
-      [6000, 160],
-      [6600, 290],
-      [6700, 340]
-    ],
-    checkpoints: [2020, 4720],
-    flagX: 6880,
-    end: 7280
-  },
+  DAY_LEVEL,
   {
     name: 'A noite',
     blurb: 'Outro céu, outra bandeira.',
@@ -421,7 +372,8 @@ export function Jogo() {
       levelIndex = index
       if (Boolean(level.fly) !== Boolean(LEVELS[index].fly)) input.clear()
       level = LEVELS[index]
-      preloadChristmasScenery(LEVELS[index + 1])
+      preloadChristmasScenery(level)
+      if (LEVELS[index + 1]) preloadChristmasScenery(LEVELS[index + 1])
       audio.setChristmasMusic(level.music === 'christmas')
       coins = makeCoins(level)
       checkpointIndex = -1
